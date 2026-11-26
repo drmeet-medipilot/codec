@@ -390,9 +390,14 @@
                         </select>
                     </div>
 
-                    <button onclick="UI.commitInvoiceTransaction()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl border border-emerald-500/40 flex items-center justify-center space-x-2 mt-4 cursor-pointer">
-                        <i class="ri-save-3-line text-base"></i><span>Save & Lock Invoice Record</span>
-                    </button>
+                    <div class="space-y-2 mt-4">
+                        <button id="bill-submit-btn" onclick="UI.commitInvoiceTransaction()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl border border-emerald-500/40 flex items-center justify-center space-x-2 cursor-pointer">
+                            <i class="ri-save-3-line text-base"></i><span id="bill-submit-text">Save & Lock Invoice Record</span>
+                        </button>
+                        <button id="bill-cancel-edit-btn" type="button" onclick="UI.cancelEditBill()" class="hidden w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-xs rounded-xl flex items-center justify-center space-x-2 cursor-pointer">
+                            <i class="ri-close-circle-line text-sm"></i><span>Cancel Edit</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="bg-[#111827] p-6 rounded-2xl border border-slate-800 flex flex-col items-center justify-start h-full space-y-4">
@@ -1619,6 +1624,14 @@
             static editingOTCTime = null;
             static editingOTCTimestamp = null;
 
+            // BILL EDIT STATE
+            static editingBillRef = null;
+            static editingBillDate = null;
+            static editingBillTime = null;
+            static editingBillTimestamp = null;
+            static editingBillIsCredit = false;
+            static editingBillCreditId = null;
+
             static getTimestampData() {
                 const now = new Date();
                 return {
@@ -2503,7 +2516,8 @@
                     ref: c.ref,
                     category: `Billing [Credit] - ${c.patientName}`,
                     amount: c.totalAmount,
-                    isCredit: true
+                    isCredit: true,
+                    creditId: c.id
                 }));
 
                 const sortedBills = [...billingFinance, ...billingCredits].sort((a,b) => {
@@ -2522,6 +2536,8 @@
                     const patParts = bill.category.split('] - ');
                     const patientWithVisit = patParts.length > 1 ? patParts[1] : 'Unknown';
                     const patientName = patientWithVisit.split(' [Visit:')[0]; 
+                    const safeRef = (bill.ref || '').replace(/'/g, "\\'");
+                    const safeCreditId = (bill.creditId || '').replace(/'/g, "\\'");
 
                     return `
                     <tr class="border-b border-slate-800 hover:bg-slate-800/40 font-medium text-xs">
@@ -2532,14 +2548,146 @@
                         <td class="p-3 text-slate-300 font-bold">${mode}</td>
                         <td class="p-3 text-right font-black text-emerald-400">₹${Number(bill.amount).toFixed(2)}</td>
                         <td class="p-3 text-center space-x-1 whitespace-nowrap">
-                            <button onclick="UI.deleteBill('${bill.ref}')" title="Delete Bill" class="px-2 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs rounded cursor-pointer"><i class="ri-delete-bin-6-line"></i></button>
+                            <button onclick="UI.editBill('${safeRef}', ${bill.isCredit ? 'true' : 'false'}, '${safeCreditId}')" title="Edit Bill" class="px-2 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 font-bold text-xs rounded cursor-pointer"><i class="ri-pencil-line"></i></button>
+                            <button onclick="UI.deleteBill('${safeRef}')" title="Delete Bill" class="px-2 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs rounded cursor-pointer"><i class="ri-delete-bin-6-line"></i></button>
                         </td>
                     </tr>`;
                 }).join('');
             }
+
+            static editBill(refCode, isCredit = false, creditId = '') {
+                const db = SystemStorage.read();
+                let bill = null;
+                let targetPatient = null;
+                let visitId = '';
+                let mode = 'Cash';
+                let amount = 0;
+
+                if (isCredit) {
+                    bill = (db.credits || []).find(c => (creditId && c.id === creditId) || c.ref === refCode);
+                    if (!bill) return;
+                    mode = 'Credit';
+                    amount = Number(bill.totalAmount) || 0;
+                    visitId = bill.visitId || '';
+                    targetPatient = db.patients.find(p => p.id === bill.patientId) ||
+                                    db.patients.find(p => p.name.toLowerCase() === (bill.patientName || '').toLowerCase());
+                } else {
+                    bill = (db.finance || []).find(f => f.ref === refCode);
+                    if (!bill) return;
+                    const modeMatch = bill.category.match(/\[(.*?)\]/);
+                    mode = modeMatch ? modeMatch[1] : 'Cash';
+                    amount = Number(bill.amount) || 0;
+
+                    const patParts = bill.category.split('] - ');
+                    const patientWithVisit = patParts.length > 1 ? patParts[1] : '';
+                    const visitMatch = patientWithVisit.match(/\[Visit:\s*(.*?)\]/);
+                    visitId = visitMatch ? visitMatch[1].trim() : '';
+                    const patientName = patientWithVisit.split(' [Visit:')[0].trim();
+
+                    if (visitId) {
+                        const visitObj = db.visits.find(v => v.id === visitId);
+                        if (visitObj) targetPatient = db.patients.find(p => p.id === visitObj.patientId);
+                    }
+                    if (!targetPatient) {
+                        targetPatient = db.patients.find(p => p.name === patientName) ||
+                                        db.patients.find(p => p.name.toLowerCase() === patientName.toLowerCase());
+                    }
+                }
+
+                if (!targetPatient) {
+                    alert("The patient linked to this bill was not found in the Patient Registry.");
+                    return;
+                }
+
+                const patientSelect = document.getElementById('bill-patient-id');
+                if (patientSelect) {
+                    const hasOption = Array.from(patientSelect.options).some(opt => opt.value === targetPatient.id);
+                    if (!hasOption) {
+                        const opt = document.createElement('option');
+                        opt.value = targetPatient.id;
+                        opt.textContent = `${targetPatient.name} (${targetPatient.id})`;
+                        patientSelect.appendChild(opt);
+                    }
+                    patientSelect.value = targetPatient.id;
+                }
+
+                this.handleBillingPatientChange();
+
+                if (visitId) {
+                    const visitSelect = document.getElementById('bill-visit-date');
+                    if (visitSelect) {
+                        const hasVisitOpt = Array.from(visitSelect.options).some(opt => opt.value === visitId);
+                        if (!hasVisitOpt) {
+                            const opt = document.createElement('option');
+                            opt.value = visitId;
+                            opt.textContent = `${bill.date} (${visitId})`;
+                            visitSelect.appendChild(opt);
+                        }
+                        visitSelect.value = visitId;
+                    }
+                    document.getElementById('bill-visit-id').value = visitId;
+                }
+
+                document.getElementById('bill-invoice-num').value = bill.ref;
+                document.getElementById('bill-amount').value = amount;
+                document.getElementById('bill-payment-mode').value = mode;
+
+                this.editingBillRef = bill.ref;
+                this.editingBillDate = bill.date;
+                this.editingBillTime = bill.time;
+                this.editingBillTimestamp = bill.timestamp;
+                this.editingBillIsCredit = isCredit;
+                this.editingBillCreditId = isCredit ? bill.id : null;
+
+                const submitBtn = document.getElementById('bill-submit-btn');
+                const submitText = document.getElementById('bill-submit-text');
+                const cancelBtn = document.getElementById('bill-cancel-edit-btn');
+                if (submitBtn) {
+                    submitBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500', 'border-emerald-500/40');
+                    submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-500', 'border-amber-500/40');
+                }
+                if (submitText) submitText.innerText = "Update & Save Invoice Record";
+                if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+                this.renderUPIQR();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            static cancelEditBill() {
+                this.editingBillRef = null;
+                this.editingBillDate = null;
+                this.editingBillTime = null;
+                this.editingBillTimestamp = null;
+                this.editingBillIsCredit = false;
+                this.editingBillCreditId = null;
+
+                const amtInput = document.getElementById('bill-amount');
+                const modeSelect = document.getElementById('bill-payment-mode');
+                const invInput = document.getElementById('bill-invoice-num');
+                const submitBtn = document.getElementById('bill-submit-btn');
+                const submitText = document.getElementById('bill-submit-text');
+                const cancelBtn = document.getElementById('bill-cancel-edit-btn');
+
+                if (amtInput) amtInput.value = "";
+                if (modeSelect) modeSelect.value = "Cash";
+                if (invInput) invInput.value = UI.generateUniqueRef('INV-');
+
+                if (submitBtn) {
+                    submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-500', 'border-amber-500/40');
+                    submitBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'border-emerald-500/40');
+                }
+                if (submitText) submitText.innerText = "Save & Lock Invoice Record";
+                if (cancelBtn) cancelBtn.classList.add('hidden');
+
+                this.syncBillingDropdowns(SystemStorage.read());
+                this.renderUPIQR();
+            }
             
             static deleteBill(refCode) {
                 if(!confirm("Are you sure you want to delete this bill? It will be removed from your ledger.")) return;
+                if (this.editingBillRef === refCode) {
+                    this.cancelEditBill();
+                }
                 const db = SystemStorage.read();
                 const finIdx = db.finance.findIndex(f => f.ref === refCode);
                 if(finIdx !== -1) db.finance.splice(finIdx, 1);
@@ -2728,6 +2876,8 @@
             }
 
             static syncBillingDropdowns(db) {
+                if (this.editingBillRef) return;
+
                 const select = document.getElementById('bill-patient-id');
                 const timeframe = document.getElementById('dashboard-timeframe')?.value || 'TODAY';
                 
@@ -2829,9 +2979,117 @@
                 const db = SystemStorage.read();
                 const ts = UI.getTimestampData();
                 const targetPatient = db.patients.find(p => p.id === patientSelect.value);
+                if(!targetPatient) {
+                    alert("Selected patient record could not be found.");
+                    return;
+                }
 
                 const visitTag = visitId ? ` [Visit: ${visitId}]` : '';
                 const catStr = `Billing [${modeSelect.value}] - ${targetPatient.name}${visitTag}`;
+
+                // --- EDIT EXISTING BILL MODE ---
+                if (this.editingBillRef) {
+                    const billDate = this.editingBillDate || ts.date;
+                    const billTime = this.editingBillTime || ts.time;
+                    const billTimestamp = this.editingBillTimestamp || ts.timestamp;
+                    const billRef = this.editingBillRef;
+
+                    if (this.editingBillIsCredit) {
+                        const credIdx = (db.credits || []).findIndex(c => (this.editingBillCreditId && c.id === this.editingBillCreditId) || c.ref === billRef);
+                        if (credIdx !== -1) {
+                            const existingCred = db.credits[credIdx];
+                            if (modeSelect.value === 'Credit') {
+                                if (amt < (existingCred.paidAmount || 0)) {
+                                    alert(`Updated amount cannot be less than already paid credit amount (₹${Number(existingCred.paidAmount).toFixed(2)}).`);
+                                    return;
+                                }
+                                existingCred.patientId = targetPatient.id;
+                                existingCred.patientName = targetPatient.name;
+                                existingCred.totalAmount = amt;
+                                existingCred.visitId = visitId;
+                            } else {
+                                if ((existingCred.paidAmount || 0) > 0) {
+                                    if (!confirm(`This credit bill already has ₹${Number(existingCred.paidAmount).toFixed(2)} settled in the ledger. Switching it to ${modeSelect.value} will remove it from Credit Logs and record ₹${amt.toFixed(2)} as a ${modeSelect.value} bill. Continue?`)) {
+                                        return;
+                                    }
+                                }
+                                db.credits.splice(credIdx, 1);
+                                db.finance.push({
+                                    type: "INFLOW",
+                                    category: catStr,
+                                    ref: billRef,
+                                    amount: amt,
+                                    date: billDate,
+                                    time: billTime,
+                                    timestamp: billTimestamp
+                                });
+                            }
+                        }
+                    } else {
+                        const finIdx = (db.finance || []).findIndex(f => f.ref === billRef);
+                        if (finIdx !== -1) {
+                            if (modeSelect.value === 'Credit') {
+                                db.finance.splice(finIdx, 1);
+                                if (!db.credits) db.credits = [];
+                                let existingCredit = db.credits.find(c => c.patientId === targetPatient.id && c.paidAmount < c.totalAmount);
+                                if (existingCredit) {
+                                    existingCredit.pastAmount = existingCredit.totalAmount;
+                                    existingCredit.newAmount = amt;
+                                    existingCredit.totalAmount += amt;
+                                    existingCredit.ref = existingCredit.ref + ", " + billRef;
+                                    existingCredit.timestamp = billTimestamp;
+                                    existingCredit.date = billDate;
+                                    existingCredit.time = billTime;
+                                } else {
+                                    db.credits.push({
+                                        id: UI.generateUniqueRef('CRD-'),
+                                        patientId: targetPatient.id,
+                                        patientName: targetPatient.name,
+                                        ref: billRef,
+                                        visitId: visitId,
+                                        totalAmount: amt,
+                                        paidAmount: 0,
+                                        pastAmount: 0,
+                                        newAmount: amt,
+                                        date: billDate,
+                                        time: billTime,
+                                        timestamp: billTimestamp
+                                    });
+                                }
+                            } else {
+                                db.finance[finIdx].category = catStr;
+                                db.finance[finIdx].amount = amt;
+                            }
+                        }
+                    }
+
+                    // Clear edit state BEFORE writing so UI refreshes cleanly
+                    this.editingBillRef = null;
+                    this.editingBillDate = null;
+                    this.editingBillTime = null;
+                    this.editingBillTimestamp = null;
+                    this.editingBillIsCredit = false;
+                    this.editingBillCreditId = null;
+
+                    const submitBtn = document.getElementById('bill-submit-btn');
+                    const submitText = document.getElementById('bill-submit-text');
+                    const cancelBtn = document.getElementById('bill-cancel-edit-btn');
+                    if (submitBtn) {
+                        submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-500', 'border-amber-500/40');
+                        submitBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'border-emerald-500/40');
+                    }
+                    if (submitText) submitText.innerText = "Save & Lock Invoice Record";
+                    if (cancelBtn) cancelBtn.classList.add('hidden');
+
+                    amtInput.value = "";
+                    modeSelect.value = "Cash";
+                    document.getElementById('bill-invoice-num').value = UI.generateUniqueRef('INV-');
+
+                    SystemStorage.write(db);
+                    this.renderUPIQR();
+                    alert(`Invoice record updated successfully (Transaction ID: ${billRef}).`);
+                    return;
+                }
 
                 // --- NEW CONSOLIDATED CREDIT LOGIC ---
                 if(modeSelect.value === 'Credit') {
@@ -2852,6 +3110,7 @@
                             patientId: targetPatient.id,
                             patientName: targetPatient.name,
                             ref: invCode,
+                            visitId: visitId,
                             totalAmount: amt,
                             paidAmount: 0,
                             pastAmount: 0,
