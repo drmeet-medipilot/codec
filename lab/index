@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeLine Laboratory — Test Price List &amp; Bill Calculator</title>
+
+  <!-- Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#111114',
+              850: '#16161a',
+              800: '#1c1c21',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       CUSTOM MACOS SVG CURSORS (URL-encoded vector, crisp on HiDPI screens)
+       ========================================================================= */
+    html, body {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5L4 19.5L8.4 15.2L11.6 21.5L14.2 20.2L11.1 14L17 14L4 2.5Z' fill='%2309090b' stroke='%23ffffff' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, default;
+    }
+
+    a, button, select, label[for], [role="button"], [role="option"], .clickable {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M9.5 3.5a1.5 1.5 0 0 1 3 0v6.2a1.4 1.4 0 0 1 2.4.5 1.4 1.4 0 0 1 2.3.8 1.4 1.4 0 0 1 2.1 1.3v3.3c0 3.3-2.4 5.9-5.8 5.9H11c-2.6 0-4.4-1.3-5.6-3.7l-1.9-3.8a1.45 1.45 0 0 1 2.4-1.5l1.6 1.6V3.5z' fill='%23ffffff' stroke='%2309090b' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer !important;
+    }
+
+    input[type="text"], input[type="number"], input[type="tel"], input[type="search"] {
+      cursor: text;
+    }
+
+    /* =========================================================================
+       DARK METALLIC GLASSMORPHISM & CUSTOM SCROLLBARS
+       ========================================================================= */
+    body {
+      background-color: #09090b;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 85% 0%, rgba(6, 182, 212, 0.07), transparent 55%);
+      color: #f4f4f5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(24, 24, 29, 0.88) 0%, rgba(17, 17, 20, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+        0 12px 32px -12px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .glass-elevated {
+      background: rgba(18, 18, 22, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 20px 50px -12px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Smooth Dark Scrollbars */
+    .custom-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(113, 113, 122, 0.45) transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: rgba(113, 113, 122, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(161, 161, 170, 0.55);
+    }
+
+    /* Subtle row highlight animation when adding or incrementing an existing item */
+    @keyframes rowPulse {
+      0% { background-color: rgba(16, 185, 129, 0.22); }
+      100% { background-color: transparent; }
+    }
+    .animate-row-pulse {
+      animation: rowPulse 0.9s ease-out;
+    }
+
+    /* Remove native number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Native Select dark styling */
+    select option {
+      background-color: #141418;
+      color: #f4f4f5;
+      padding: 8px;
+    }
+
+    /* =========================================================================
+       PRINT RECEIPT STYLES (Crisp black-on-white clinical invoice)
+       ========================================================================= */
+    @media print {
+      @page {
+        size: auto;
+        margin: 12mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+        height: auto !important;
+        overflow: visible !important;
+        cursor: auto !important;
+      }
+      #app-shell,
+      #price-list-modal,
+      #toast-container {
+        display: none !important;
+      }
+      #print-receipt {
+        display: block !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        font-family: 'Inter', Arial, sans-serif;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans text-zinc-100 selection:bg-emerald-500/30 selection:text-emerald-200 min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col">
+
+  <!-- =========================================================================
+       MAIN APPLICATION SHELL (Hidden during print)
+       ========================================================================= -->
+  <div id="app-shell" class="flex flex-col flex-1 min-h-dvh lg:h-dvh lg:overflow-hidden">
+
+    <!-- Top Navigation / Lab Header Bar -->
+    <header class="shrink-0 border-b border-white/[0.08] bg-[#0c0c0f]/90 backdrop-blur-xl z-40">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0 shadow-inner">
+            <!-- LifeLine Pulse SVG Icon -->
+            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">LifeLine Laboratory</h1>
+              <span class="px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                Anand Branch
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-zinc-400 truncate">
+              Test Price List &amp; Bill Calculator
+              <span class="hidden sm:inline text-zinc-600 mx-1.5">•</span>
+              <span class="hidden sm:inline text-zinc-400">Sample Collection: <span class="text-zinc-300 tabular-nums">02692255454 / 9033155668 / 9904588777</span></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Mobile Contact Pill -->
+          <div class="sm:hidden text-[10px] text-zinc-400 bg-zinc-900/90 border border-white/[0.08] px-2.5 py-1.5 rounded-lg tabular-nums">
+            9033155668
+          </div>
+
+          <!-- Browse All 142 Tests Modal Trigger -->
+          <button
+            id="open-pricelist-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-zinc-200 bg-zinc-900/90 hover:bg-zinc-800 border border-white/[0.1] hover:border-cyan-400/40 transition-all shadow-sm active:scale-[0.98]"
+          >
+            <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span>Browse Full Price List <span class="text-cyan-400 font-semibold tabular-nums">(142)</span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid (Zero-page-scroll on desktop, fluid stack on mobile) -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:overflow-hidden">
+
+      <!-- =====================================================================
+           LEFT COLUMN (8 cols): Report Selector Dropdown + Selected Tests Table
+           ===================================================================== -->
+      <section class="lg:col-span-8 flex flex-col gap-3.5 min-h-0 lg:overflow-hidden">
+
+        <!-- 1. REPORT SELECTION DROPDOWN CARD -->
+        <div class="glass-card rounded-2xl p-3.5 sm:p-4 shrink-0 relative z-30">
+          <!-- Selector Header & Mode Switcher -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"></span>
+              <label id="selector-label" for="report-search-input" class="text-xs font-semibold uppercase tracking-wider text-zinc-300">
+                Select Report Name
+              </label>
+              <span id="live-price-preview" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 tabular-nums">
+                <!-- Populated dynamically when highlighting/selecting a report -->
+              </span>
+            </div>
+
+            <!-- Unified Searchable vs Standard <select> Toggle -->
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-zinc-950/90 border border-white/[0.08] text-[11px]">
+              <button
+                id="mode-searchable-btn"
+                type="button"
+                class="px-2.5 py-1 rounded-md font-medium transition-all bg-zinc-800 text-white shadow-sm"
+              >
+                Search Dropdown
+              </button>
+              <button
+                id="mode-native-btn"
+                type="button"
+                class="px-2.5 py-1 rounded-md font-medium transition-all text-zinc-400 hover:text-zinc-200"
+              >
+                Classic List
+              </button>
+            </div>
+          </div>
+
+          <!-- (A) PRIMARY SEARCHABLE COMBOBOX DROPDOWN -->
+          <div id="searchable-dropdown-wrapper" class="relative">
+            <div class="flex items-stretch gap-2">
+              <div class="relative flex-1">
+                <!-- Search Icon -->
+                <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-zinc-400">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </div>
+
+                <!-- Search / Dropdown Input -->
+                <input
+                  id="report-search-input"
+                  type="text"
+                  autocomplete="off"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-autocomplete="list"
+                  aria-controls="report-dropdown-list"
+                  placeholder="Click to browse all 142 reports or type to filter (e.g. CBC, Thyroid, Vitamin)..."
+                  class="w-full h-11 pl-10 pr-20 rounded-xl bg-zinc-950/90 border border-white/[0.12] focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white placeholder-zinc-500 outline-none transition-all"
+                />
+
+                <!-- Clear Search + Chevron Toggle Buttons -->
+                <div class="absolute inset-y-0 right-1.5 flex items-center gap-0.5">
+                  <button
+                    id="clear-search-btn"
+                    type="button"
+                    title="Clear search"
+                    class="hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                  <button
+                    id="dropdown-chevron-btn"
+                    type="button"
+                    aria-label="Toggle report dropdown"
+                    class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-all"
+                  >
+                    <svg id="dropdown-chevron-icon" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dedicated Add Selected Button -->
+              <button
+                id="combobox-add-btn"
+                type="button"
+                class="shrink-0 h-11 px-4 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-zinc-950 font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 transition-all active:scale-[0.98]"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span class="hidden sm:inline">Add Report</span>
+                <span class="sm:hidden">Add</span>
+              </button>
+            </div>
+
+            <!-- Floating Dropdown Menu List (All 142 Reports) -->
+            <div
+              id="report-dropdown-panel"
+              class="hidden absolute left-0 right-0 mt-2 rounded-xl glass-elevated overflow-hidden z-50"
+            >
+              <!-- Dropdown Meta Header -->
+              <div class="px-3.5 py-2 border-b border-white/[0.07] bg-zinc-950/70 flex items-center justify-between text-[11px] text-zinc-400">
+                <span id="dropdown-result-count" class="tabular-nums">Showing 142 of 142 reports</span>
+                <span class="hidden sm:inline text-zinc-500">↑↓ Navigate • Enter to Add • Esc to Close</span>
+              </div>
+
+              <!-- Scrollable Options -->
+              <ul
+                id="report-dropdown-list"
+                role="listbox"
+                class="max-h-72 overflow-y-auto custom-scrollbar divide-y divide-white/[0.04]"
+              >
+                <!-- Rendered by JavaScript -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- (B) STANDARD HTML <select> DROPDOWN MODE -->
+          <div id="native-dropdown-wrapper" class="hidden">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <div class="relative flex-1">
+                <select
+                  id="native-report-select"
+                  class="w-full h-11 pl-3.5 pr-10 rounded-xl bg-zinc-950/90 border border-white/[0.12] focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-500/20 text-sm text-white outline-none appearance-none transition-all"
+                >
+                  <option value="">-- Select Report Name (142 Lab Tests) --</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-zinc-400">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </div>
+
+              <button
+                id="native-add-btn"
+                type="button"
+                class="shrink-0 h-11 px-4 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-zinc-950 font-semibold text-sm inline-flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/50 transition-all active:scale-[0.98]"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Add Selected</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Pick Common Tests Chip Row -->
+          <div class="mt-3 pt-3 border-t border-white/[0.06]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-medium text-zinc-500 uppercase tracking-wider mr-0.5 shrink-0">Quick Pick:</span>
+              <div id="quick-pick-chips" class="flex items-center gap-1.5 flex-wrap">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. SELECTED REPORTS TABLE CARD -->
+        <div class="glass-card rounded-2xl flex-1 flex flex-col min-h-[290px] lg:min-h-0 overflow-hidden">
+          <!-- Table Card Header -->
+          <div class="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2 shrink-0 bg-zinc-950/35">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-sm font-semibold text-zinc-100">Selected Reports</h2>
+              <span id="selected-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-300 border border-white/[0.08] tabular-nums">
+                0 Tests
+              </span>
+            </div>
+            <button
+              id="clear-bill-btn"
+              type="button"
+              class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-300/90 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all active:scale-[0.98]"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
+              <span>Clear Bill</span>
+            </button>
+          </div>
+
+          <!-- Scrollable Selected Tests Area -->
+          <div class="flex-1 overflow-y-auto custom-scrollbar relative">
+            <!-- Empty State -->
+            <div id="empty-bill-state" class="h-full min-h-[220px] flex flex-col items-center justify-center text-center px-6 py-10">
+              <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-white/[0.08] flex items-center justify-center mb-3 text-zinc-500">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="18" x2="12" y2="12" />
+                  <line x1="9" y1="15" x2="15" y2="15" />
+                </svg>
+              </div>
+              <p class="text-sm font-medium text-zinc-300">No lab reports selected yet</p>
+              <p class="text-xs text-zinc-500 mt-1 max-w-sm">
+                Pick reports from the dropdown menu above, click a Quick Pick test, or open the Full Price List (142) to add multiple tests at once.
+              </p>
+            </div>
+
+            <!-- Itemized Table -->
+            <table id="selected-tests-table" class="hidden w-full text-left border-collapse">
+              <thead class="sticky top-0 z-10 bg-[#131318]/95 backdrop-blur-md border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-zinc-400">
+                <tr>
+                  <th class="py-2.5 pl-4 pr-2 font-medium w-14">Sr.</th>
+                  <th class="py-2.5 px-2 font-medium">Report Name</th>
+                  <th class="py-2.5 px-2 font-medium text-right w-24">Rate</th>
+                  <th class="py-2.5 px-2 font-medium text-center w-28">Qty</th>
+                  <th class="py-2.5 px-2 font-medium text-right w-28">Total</th>
+                  <th class="py-2.5 pl-2 pr-4 font-medium text-right w-12"></th>
+                </tr>
+              </thead>
+              <tbody id="selected-tests-tbody" class="divide-y divide-white/[0.05] text-sm">
+                <!-- Rows rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           RIGHT COLUMN (4 cols): Patient Info, Auto Calculator & Clinic Actions
+           ===================================================================== -->
+      <aside class="lg:col-span-4 flex flex-col min-h-0 lg:overflow-hidden">
+        <div class="glass-card rounded-2xl flex-1 flex flex-col overflow-hidden">
+          <!-- Summary Header -->
+          <div class="px-4 py-3 border-b border-white/[0.07] bg-zinc-950/35 flex items-center justify-between shrink-0">
+            <h2 class="text-sm font-semibold text-zinc-100">Bill Summary</h2>
+            <span id="live-date-label" class="text-[11px] text-zinc-400 tabular-nums"></span>
+          </div>
+
+          <!-- Scrollable Summary Content -->
+          <div class="flex-1 overflow-y-auto custom-scrollbar p-4 flex flex-col gap-4">
+
+            <!-- Optional Patient Details -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Patient Details <span class="text-zinc-600 font-normal normal-case">(Optional)</span></span>
+              </div>
+              <input
+                id="patient-name-input"
+                type="text"
+                placeholder="Patient Full Name"
+                class="w-full h-9 px-3 rounded-xl bg-zinc-950/80 border border-white/[0.09] focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-500/15 text-xs text-white placeholder-zinc-500 outline-none transition-all"
+              />
+              <div class="grid grid-cols-2 gap-2">
+                <input
+                  id="patient-mobile-input"
+                  type="tel"
+                  placeholder="Mobile No."
+                  class="w-full h-9 px-3 rounded-xl bg-zinc-950/80 border border-white/[0.09] focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-500/15 text-xs text-white placeholder-zinc-500 outline-none transition-all tabular-nums"
+                />
+                <input
+                  id="ref-doctor-input"
+                  type="text"
+                  placeholder="Ref. Doctor"
+                  class="w-full h-9 px-3 rounded-xl bg-zinc-950/80 border border-white/[0.09] focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-500/15 text-xs text-white placeholder-zinc-500 outline-none transition-all"
+                />
+              </div>
+            </div>
+
+            <div class="h-px bg-white/[0.07]"></div>
+
+            <!-- Auto-Calculation Breakdown -->
+            <div class="space-y-3 text-sm">
+              <div class="flex items-center justify-between text-zinc-400 text-xs sm:text-sm">
+                <span>Tests Selected</span>
+                <span id="summary-test-count" class="font-medium text-zinc-200 tabular-nums">0</span>
+              </div>
+
+              <div class="flex items-center justify-between text-zinc-300 text-xs sm:text-sm">
+                <span>Subtotal</span>
+                <span id="summary-subtotal" class="font-semibold text-white tabular-nums">₹0</span>
+              </div>
+
+              <!-- Discount Control Row -->
+              <div class="p-3 rounded-xl bg-zinc-950/75 border border-white/[0.07] space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="discount-input" class="text-xs font-medium text-zinc-300">Discount</label>
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      id="discount-input"
+                      type="number"
+                      min="0"
+                      step="any"
+                      value="0"
+                      placeholder="0"
+                      class="w-20 h-8 px-2.5 rounded-lg bg-zinc-900 border border-white/[0.12] focus:border-emerald-400/60 text-right text-xs font-semibold text-white outline-none tabular-nums"
+                    />
+                    <!-- % vs ₹ Toggle -->
+                    <div class="inline-flex rounded-lg bg-zinc-900 border border-white/[0.1] p-0.5 text-xs">
+                      <button
+                        id="discount-type-percent"
+                        type="button"
+                        class="px-2.5 py-1 rounded-md font-semibold bg-emerald-500/20 text-emerald-300 transition-all"
+                      >
+                        %
+                      </button>
+                      <button
+                        id="discount-type-flat"
+                        type="button"
+                        class="px-2.5 py-1 rounded-md font-semibold text-zinc-400 hover:text-zinc-200 transition-all"
+                      >
+                        ₹
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quick Percent Discount Presets -->
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] text-zinc-500 uppercase tracking-wider">Quick %</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-discount-preset="0" class="discount-preset-btn px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-white/[0.06] transition-colors">0%</button>
+                    <button type="button" data-discount-preset="5" class="discount-preset-btn px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-white/[0.06] transition-colors">5%</button>
+                    <button type="button" data-discount-preset="10" class="discount-preset-btn px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-white/[0.06] transition-colors">10%</button>
+                    <button type="button" data-discount-preset="15" class="discount-preset-btn px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-white/[0.06] transition-colors">15%</button>
+                    <button type="button" data-discount-preset="20" class="discount-preset-btn px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white border border-white/[0.06] transition-colors">20%</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1 border-t border-white/[0.05]">
+                  <span class="text-zinc-400">Discount Deducted</span>
+                  <span id="summary-discount-amount" class="font-medium text-emerald-400 tabular-nums">- ₹0</span>
+                </div>
+              </div>
+
+              <!-- Final TOTAL AMOUNT Card -->
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-cyan-500/10 to-zinc-900/90 border border-emerald-400/30 shadow-inner">
+                <div class="flex items-baseline justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/90">Total Payable</p>
+                    <p id="summary-savings-note" class="text-[11px] text-zinc-400 mt-0.5">Net estimate amount</p>
+                  </div>
+                  <div id="summary-total" class="text-2xl sm:text-3xl font-bold tracking-tight text-white tabular-nums">
+                    ₹0
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Workflow Action Buttons Footer -->
+          <div class="p-4 pt-3 border-t border-white/[0.08] bg-zinc-950/45 shrink-0 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- Copy Estimate Button -->
+              <button
+                id="copy-estimate-btn"
+                type="button"
+                class="h-11 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.12] hover:border-cyan-400/40 text-zinc-100 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+              >
+                <svg class="w-4 h-4 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy Estimate</span>
+              </button>
+
+              <!-- Print Receipt Button -->
+              <button
+                id="print-receipt-btn"
+                type="button"
+                class="h-11 px-3 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-zinc-950 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 transition-all active:scale-[0.98]"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 6 2 18 2 18 9" />
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                  <rect x="6" y="14" width="12" height="8" />
+                </svg>
+                <span>Print Receipt</span>
+              </button>
+            </div>
+            <p class="text-[10px] text-center text-zinc-500 tabular-nums">
+              Anand Branch • Sample Collection: 02692255454 / 9033155668 / 9904588777
+            </p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       FULL PRICE LIST MODAL (All 142 Tests Multi-Select Browser)
+       ========================================================================= -->
+  <div
+    id="price-list-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="glass-elevated rounded-2xl w-full max-w-3xl max-h-[88dvh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3 bg-zinc-950/60">
+        <div>
+          <h3 id="modal-title" class="text-sm sm:text-base font-semibold text-white">Complete Lab Price List (142 Tests)</h3>
+          <p class="text-xs text-zinc-400">Tick multiple tests to add or remove them directly from the bill.</p>
+        </div>
+        <button
+          id="close-pricelist-btn"
+          type="button"
+          aria-label="Close price list"
+          class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Search & Sort Bar -->
+      <div class="px-4 sm:px-5 py-3 border-b border-white/[0.07] bg-zinc-900/50 flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-500">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </div>
+          <input
+            id="modal-search-input"
+            type="text"
+            placeholder="Filter all 142 tests by name, Sr. No., or price..."
+            class="w-full h-9 pl-9 pr-3 rounded-xl bg-zinc-950 border border-white/[0.1] focus:border-cyan-400/50 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none"
+          />
+        </div>
+        <select
+          id="modal-sort-select"
+          class="h-9 px-3 rounded-xl bg-zinc-950 border border-white/[0.1] text-xs text-zinc-200 outline-none"
+        >
+          <option value="id-asc">Sort: Sr. No. (1–142)</option>
+          <option value="name-asc">Sort: Name (A–Z)</option>
+          <option value="price-asc">Sort: Price (Low → High)</option>
+          <option value="price-desc">Sort: Price (High → Low)</option>
+        </select>
+      </div>
+
+      <!-- Modal Scrollable Table -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 bg-[#141419]/95 backdrop-blur-md border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-zinc-400">
+            <tr>
+              <th class="py-2.5 pl-4 pr-2 w-12 text-center">Pick</th>
+              <th class="py-2.5 px-2 w-16">Sr.</th>
+              <th class="py-2.5 px-2">Report Name</th>
+              <th class="py-2.5 pl-2 pr-5 text-right w-28">Price (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="modal-pricelist-tbody" class="divide-y divide-white/[0.05] text-xs sm:text-sm">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 sm:px-5 py-3 border-t border-white/[0.08] bg-zinc-950/70 flex items-center justify-between gap-3">
+        <span id="modal-selected-summary" class="text-xs text-zinc-400 tabular-nums">0 tests currently in bill</span>
+        <button
+          id="modal-done-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs sm:text-sm transition-all active:scale-[0.98]"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION CONTAINER (Non-blocking feedback + Undo support)
+       ========================================================================= -->
+  <div
+    id="toast-container"
+    class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none px-3 w-full max-w-md"
+    aria-live="polite"
+  ></div>
+
+  <!-- =========================================================================
+       PRINT-ONLY RECEIPT TEMPLATE (Hidden on screen, crisp B&W on print)
+       ========================================================================= -->
+  <section id="print-receipt" class="hidden max-w-2xl mx-auto p-4 text-black bg-white">
+    <!-- Clinic Letterhead -->
+    <div class="border-b-2 border-black pb-3 mb-4 flex items-start justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight uppercase">LifeLine Laboratory</h1>
+        <p class="text-xs font-semibold mt-0.5">Anand Branch • Pathology &amp; Diagnostic Center</p>
+        <p class="text-xs mt-1">Sample Collection: 02692255454 / 9033155668 / 9904588777</p>
+      </div>
+      <div class="text-right text-xs">
+        <p class="font-bold uppercase tracking-wider text-sm">Bill / Estimate</p>
+        <p class="mt-1">Receipt No: <span id="print-receipt-no" class="font-semibold"></span></p>
+        <p>Date: <span id="print-date-time" class="font-semibold"></span></p>
+      </div>
+    </div>
+
+    <!-- Patient Info Block -->
+    <div class="grid grid-cols-3 gap-3 border border-black/30 rounded p-2.5 mb-4 text-xs">
+      <div>
+        <span class="text-gray-600 block text-[10px] uppercase">Patient Name</span>
+        <span id="print-patient-name" class="font-semibold">—</span>
+      </div>
+      <div>
+        <span class="text-gray-600 block text-[10px] uppercase">Mobile No.</span>
+        <span id="print-patient-mobile" class="font-semibold">—</span>
+      </div>
+      <div>
+        <span class="text-gray-600 block text-[10px] uppercase">Ref. Doctor</span>
+        <span id="print-ref-doctor" class="font-semibold">—</span>
+      </div>
+    </div>
+
+    <!-- Itemized Report Table -->
+    <table class="w-full text-xs border-collapse mb-4">
+      <thead>
+        <tr class="border-y border-black bg-gray-100">
+          <th class="py-2 px-2 text-left w-10">#</th>
+          <th class="py-2 px-2 text-left w-14">Code</th>
+          <th class="py-2 px-2 text-left">Report Name</th>
+          <th class="py-2 px-2 text-right w-20">Rate (₹)</th>
+          <th class="py-2 px-2 text-center w-12">Qty</th>
+          <th class="py-2 px-2 text-right w-24">Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody id="print-items-tbody" class="divide-y divide-gray-300">
+        <!-- Populated right before printing -->
+      </tbody>
+    </table>
+
+    <!-- Print Totals -->
+    <div class="flex justify-end">
+      <div class="w-64 text-xs space-y-1.5 border-t border-black pt-2">
+        <div class="flex justify-between">
+          <span>Tests Selected:</span>
+          <span id="print-test-count" class="font-semibold">0</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Subtotal:</span>
+          <span id="print-subtotal" class="font-semibold">₹0</span>
+        </div>
+        <div id="print-discount-row" class="flex justify-between">
+          <span id="print-discount-label">Discount:</span>
+          <span id="print-discount-amount" class="font-semibold">- ₹0</span>
+        </div>
+        <div class="flex justify-between text-base font-bold border-t-2 border-black pt-2 mt-1">
+          <span>TOTAL AMOUNT:</span>
+          <span id="print-total">₹0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Signatory -->
+    <div class="mt-10 pt-4 border-t border-dashed border-gray-400 flex items-end justify-between text-[11px] text-gray-700">
+      <div>
+        <p class="font-semibold text-black">Thank you for choosing LifeLine Laboratory.</p>
+        <p>This is a computer-generated laboratory estimate / receipt.</p>
+      </div>
+      <div class="text-right">
+        <div class="w-36 border-b border-black mb-1"></div>
+        <p class="font-semibold text-black">Authorized Signatory</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC (Vanilla JS)
+       ========================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. COMPLETE LAB TEST DATASET (EXACT 142 TESTS)
+         ======================================================================= */
+      const LAB_TESTS = [
+        {"id":1,"name":"ABG (ANTI BLD GAS)","price":1500},
+        {"id":2,"name":"ASO TITRE","price":500},
+        {"id":3,"name":"ACETONE (serum)","price":200},
+        {"id":4,"name":"ACID PHOSPHATES","price":300},
+        {"id":5,"name":"AEC (AB. EOSINOPHIL COUNT)","price":150},
+        {"id":6,"name":"ALBUMIN","price":150},
+        {"id":7,"name":"ALKALINE PHOSPHATE","price":200},
+        {"id":8,"name":"ALLERGY ALL","price":5500},
+        {"id":9,"name":"ALLERGY DRUG","price":2000},
+        {"id":10,"name":"ALLERGY FOOD (NON Veg)","price":2500},
+        {"id":11,"name":"ALLERGY FOOD (Veg)","price":1800},
+        {"id":12,"name":"ALPHA FETO PRO. (AFP)","price":1200},
+        {"id":13,"name":"AMH (ANTI MULLERIAN HORMONE)","price":1500},
+        {"id":14,"name":"AMMONIA","price":1000},
+        {"id":15,"name":"AMYLASE","price":500},
+        {"id":16,"name":"ANA PROFILE","price":3500},
+        {"id":17,"name":"ANA SCREENING IMMUNO.","price":800},
+        {"id":18,"name":"ANTI CCP LEVEL (ACCP)","price":1000},
+        {"id":19,"name":"ANTICARDIOLIPIN (ACL)","price":1200},
+        {"id":20,"name":"APA (ANTI PHOSPHOLIPID A)","price":1000},
+        {"id":21,"name":"APTT","price":300},
+        {"id":22,"name":"BETA HCG","price":500},
+        {"id":23,"name":"BICARBONATE (HCO3)","price":300},
+        {"id":24,"name":"BILLIRUBIN","price":150},
+        {"id":25,"name":"BIOPSY LARGE","price":1500},
+        {"id":26,"name":"BLOOD GROUP","price":100},
+        {"id":27,"name":"BLOOD UREA","price":200},
+        {"id":28,"name":"BT CT PT","price":250},
+        {"id":29,"name":"C3 /C4 LEVEL (EACH)","price":1000},
+        {"id":30,"name":"CA-125","price":800},
+        {"id":31,"name":"CA-15-3","price":1000},
+        {"id":32,"name":"CA-15-9","price":1000},
+        {"id":33,"name":"CALCIUM (CAL+)","price":200},
+        {"id":34,"name":"C-ANCA","price":1000},
+        {"id":35,"name":"CBC","price":250},
+        {"id":36,"name":"CEA","price":1000},
+        {"id":37,"name":"CHIKUNGUNIYA IGM","price":800},
+        {"id":38,"name":"CHLORIDE","price":350},
+        {"id":39,"name":"CHOLESTEROL","price":200},
+        {"id":40,"name":"CORTISOL (RANDOM)","price":500},
+        {"id":41,"name":"CPK TOTAL","price":500},
+        {"id":42,"name":"CPK-MB","price":500},
+        {"id":43,"name":"CPK-MM","price":500},
+        {"id":44,"name":"CREATININE","price":150},
+        {"id":45,"name":"CRP","price":350},
+        {"id":46,"name":"DIRECT COOMB TEST","price":600},
+        {"id":47,"name":"D-DIMER","price":1500},
+        {"id":48,"name":"DENGUE 3 PARAM.","price":1000},
+        {"id":49,"name":"ELECTROLYTE (Na, K+, Cl, HCO3)","price":800},
+        {"id":50,"name":"ESR","price":100},
+        {"id":51,"name":"ESTRIDIOL","price":500},
+        {"id":52,"name":"FASTING INSULIN","price":700},
+        {"id":53,"name":"FBS","price":50},
+        {"id":54,"name":"FERRITIN","price":500},
+        {"id":55,"name":"FNAC","price":800},
+        {"id":56,"name":"FOLIC ACID","price":800},
+        {"id":57,"name":"FREE PSA","price":800},
+        {"id":58,"name":"FREE T3 /T4 (EACH)","price":600},
+        {"id":59,"name":"FSH","price":300},
+        {"id":60,"name":"G6PD","price":500},
+        {"id":61,"name":"GGT","price":400},
+        {"id":62,"name":"GTT (Glucose tolerence test)","price":200},
+        {"id":63,"name":"GRAM STAIN","price":100},
+        {"id":64,"name":"H. PYLORI IgG & IgA","price":800},
+        {"id":65,"name":"HAV (HEPATITIS -HAV)","price":500},
+        {"id":66,"name":"HB ELECTROPHORESIS","price":800},
+        {"id":67,"name":"HB (6 PART)","price":150},
+        {"id":68,"name":"HBA1C","price":500},
+        {"id":69,"name":"HBSAG","price":200},
+        {"id":70,"name":"HBSAG (ELISA)","price":500},
+        {"id":71,"name":"HBV GENOTYPING- PCR","price":7000},
+        {"id":72,"name":"HCV (HEPATITIS -ANTI HCV)","price":500},
+        {"id":73,"name":"HDL","price":150},
+        {"id":74,"name":"HEV (HEPATITIS -HEV)","price":650},
+        {"id":75,"name":"HIV Screening","price":450},
+        {"id":76,"name":"HLAB 27","price":2500},
+        {"id":77,"name":"HOMOCYSTINE","price":1200},
+        {"id":78,"name":"IONIZED CALCIUM","price":300},
+        {"id":79,"name":"IRON","price":400},
+        {"id":80,"name":"LDH","price":500},
+        {"id":81,"name":"LDL","price":200},
+        {"id":82,"name":"LFT (LIVER FUNT. TEST WITH PT)","price":1200},
+        {"id":83,"name":"LH","price":300},
+        {"id":84,"name":"LIPASE","price":500},
+        {"id":85,"name":"LIPID PROFILE","price":500},
+        {"id":86,"name":"MANTAUX TEST (MT)","price":200},
+        {"id":87,"name":"MP CARD (PV/PF ANTIGEN TEST)","price":300},
+        {"id":88,"name":"P-ANCA","price":1000},
+        {"id":89,"name":"PERIPHERAL SMEAR (PS)","price":150},
+        {"id":90,"name":"PHOSPHOROUS (PO4)","price":400},
+        {"id":91,"name":"PLEURAL FLUID WITH ADA","price":1000},
+        {"id":92,"name":"POTTASIUM","price":350},
+        {"id":93,"name":"PP2BS","price":50},
+        {"id":94,"name":"PCT (PROCALCITONIN)","price":2500},
+        {"id":95,"name":"PROGESTERONE","price":400},
+        {"id":96,"name":"PROLACTIN","price":500},
+        {"id":97,"name":"PROTEIN/ALBUMIN","price":200},
+        {"id":98,"name":"PSA","price":800},
+        {"id":99,"name":"PT PROTH. TIME","price":250},
+        {"id":100,"name":"PTH","price":800},
+        {"id":101,"name":"QUADRUPLE MARKER","price":2500},
+        {"id":102,"name":"RA FACTOR TEST","price":400},
+        {"id":103,"name":"RATIC COUNT","price":200},
+        {"id":104,"name":"RBS","price":50},
+        {"id":105,"name":"RFT (RENAL FUNC TEST)","price":1500},
+        {"id":106,"name":"SEMEN R/M","price":300},
+        {"id":107,"name":"SGOT","price":150},
+        {"id":108,"name":"SGPT","price":150},
+        {"id":109,"name":"SICKING CELLS TEST","price":900},
+        {"id":110,"name":"SPUTUM AFB","price":250},
+        {"id":111,"name":"SPUTUM AFB 3 DAYS","price":500},
+        {"id":112,"name":"SPUTUM C/S","price":1000},
+        {"id":113,"name":"SPUTUM R/M","price":300},
+        {"id":114,"name":"STONE ANALYSIS","price":1300},
+        {"id":115,"name":"STOOL 3 DAYS","price":300},
+        {"id":116,"name":"STOOL C/S","price":1000},
+        {"id":117,"name":"STOOL R/M","price":300},
+        {"id":118,"name":"T3","price":150},
+        {"id":119,"name":"T3 T4 TSH","price":500},
+        {"id":120,"name":"T4","price":150},
+        {"id":121,"name":"TB GOLD IGM/A/G","price":3000},
+        {"id":122,"name":"TBPCR","price":1800},
+        {"id":123,"name":"TESTASTERONE","price":700},
+        {"id":124,"name":"THELASEMIA (HBA2)","price":500},
+        {"id":125,"name":"TORCH PROFILE (10 Para.)","price":2500},
+        {"id":126,"name":"TPHA","price":600},
+        {"id":127,"name":"TRIGYCERIDE","price":150},
+        {"id":128,"name":"TRIPPLE MARKER","price":2200},
+        {"id":129,"name":"TROPONIN - I","price":1000},
+        {"id":130,"name":"TSH","price":300},
+        {"id":131,"name":"TYPHI- DOT","price":500},
+        {"id":132,"name":"UPT (URINE PREGANCY TEST)","price":100},
+        {"id":133,"name":"URIC ACID","price":200},
+        {"id":134,"name":"URINE AFB","price":100},
+        {"id":135,"name":"URINE C/S","price":1000},
+        {"id":136,"name":"URINE MICRO ALB","price":500},
+        {"id":137,"name":"URINE R/M","price":100},
+        {"id":138,"name":"VDRL","price":200},
+        {"id":139,"name":"VIT B-12","price":800},
+        {"id":140,"name":"VIT-D3","price":1300},
+        {"id":141,"name":"WIDAL SLIDE","price":100},
+        {"id":142,"name":"FEVER PROFILE (CBC + MP + WIDAL + URINE)","price":400}
+      ];
+
+      // Quick-pick common tests with crisp short chip labels
+      const QUICK_PICK_CONFIG = [
+        { id: 35, label: 'CBC' },
+        { id: 142, label: 'FEVER PROFILE' },
+        { id: 85, label: 'LIPID PROFILE' },
+        { id: 119, label: 'T3 T4 TSH' },
+        { id: 68, label: 'HBA1C' },
+        { id: 82, label: 'LFT' },
+        { id: 105, label: 'RFT' },
+        { id: 137, label: 'URINE R/M' },
+        { id: 139, label: 'VIT B-12' },
+        { id: 140, label: 'VIT-D3' },
+      ];
+
+      // Fast lookup map by test ID
+      const TEST_BY_ID = new Map(LAB_TESTS.map((t) => [t.id, t]));
+
+      /* =======================================================================
+         2. APPLICATION STATE
+         ======================================================================= */
+      const state = {
+        selectedItems: [],       // Array of { id, name, price, qty }
+        discountValue: 0,        // Numeric input value
+        discountType: 'percent', // 'percent' | 'flat'
+        dropdownOpen: false,
+        dropdownMode: 'searchable', // 'searchable' | 'native'
+        searchQuery: '',
+        filteredTests: [...LAB_TESTS],
+        activeIndex: -1,         // Keyboard highlight index in searchable dropdown
+        lastHighlightedRowId: null,
+        undoSnapshot: null,      // Stores cleared bill for quick undo
+      };
+
+      /* =======================================================================
+         3. DOM REFERENCES
+         ======================================================================= */
+      const els = {
+        // Mode switcher
+        modeSearchableBtn: document.getElementById('mode-searchable-btn'),
+        modeNativeBtn: document.getElementById('mode-native-btn'),
+        selectorLabel: document.getElementById('selector-label'),
+        livePricePreview: document.getElementById('live-price-preview'),
+
+        // Searchable Dropdown
+        searchableWrapper: document.getElementById('searchable-dropdown-wrapper'),
+        searchInput: document.getElementById('report-search-input'),
+        clearSearchBtn: document.getElementById('clear-search-btn'),
+        chevronBtn: document.getElementById('dropdown-chevron-btn'),
+        chevronIcon: document.getElementById('dropdown-chevron-icon'),
+        comboboxAddBtn: document.getElementById('combobox-add-btn'),
+        dropdownPanel: document.getElementById('report-dropdown-panel'),
+        dropdownList: document.getElementById('report-dropdown-list'),
+        dropdownCount: document.getElementById('dropdown-result-count'),
+
+        // Native <select> Dropdown
+        nativeWrapper: document.getElementById('native-dropdown-wrapper'),
+        nativeSelect: document.getElementById('native-report-select'),
+        nativeAddBtn: document.getElementById('native-add-btn'),
+
+        // Quick Pick
+        quickPickChips: document.getElementById('quick-pick-chips'),
+
+        // Selected Tests Table
+        selectedCountBadge: document.getElementById('selected-count-badge'),
+        clearBillBtn: document.getElementById('clear-bill-btn'),
+        emptyBillState: document.getElementById('empty-bill-state'),
+        selectedTable: document.getElementById('selected-tests-table'),
+        selectedTbody: document.getElementById('selected-tests-tbody'),
+
+        // Patient & Summary
+        liveDateLabel: document.getElementById('live-date-label'),
+        patientName: document.getElementById('patient-name-input'),
+        patientMobile: document.getElementById('patient-mobile-input'),
+        refDoctor: document.getElementById('ref-doctor-input'),
+        summaryTestCount: document.getElementById('summary-test-count'),
+        summarySubtotal: document.getElementById('summary-subtotal'),
+        discountInput: document.getElementById('discount-input'),
+        discountTypePercent: document.getElementById('discount-type-percent'),
+        discountTypeFlat: document.getElementById('discount-type-flat'),
+        discountPresetBtns: document.querySelectorAll('.discount-preset-btn'),
+        summaryDiscountAmount: document.getElementById('summary-discount-amount'),
+        summarySavingsNote: document.getElementById('summary-savings-note'),
+        summaryTotal: document.getElementById('summary-total'),
+
+        // Actions
+        copyEstimateBtn: document.getElementById('copy-estimate-btn'),
+        printReceiptBtn: document.getElementById('print-receipt-btn'),
+
+        // Full Price List Modal
+        openPricelistBtn: document.getElementById('open-pricelist-btn'),
+        closePricelistBtn: document.getElementById('close-pricelist-btn'),
+        modalDoneBtn: document.getElementById('modal-done-btn'),
+        modal: document.getElementById('price-list-modal'),
+        modalSearch: document.getElementById('modal-search-input'),
+        modalSort: document.getElementById('modal-sort-select'),
+        modalTbody: document.getElementById('modal-pricelist-tbody'),
+        modalSelectedSummary: document.getElementById('modal-selected-summary'),
+
+        // Toast
+        toastContainer: document.getElementById('toast-container'),
+
+        // Print elements
+        printReceiptNo: document.getElementById('print-receipt-no'),
+        printDateTime: document.getElementById('print-date-time'),
+        printPatientName: document.getElementById('print-patient-name'),
+        printPatientMobile: document.getElementById('print-patient-mobile'),
+        printRefDoctor: document.getElementById('print-ref-doctor'),
+        printItemsTbody: document.getElementById('print-items-tbody'),
+        printTestCount: document.getElementById('print-test-count'),
+        printSubtotal: document.getElementById('print-subtotal'),
+        printDiscountRow: document.getElementById('print-discount-row'),
+        printDiscountLabel: document.getElementById('print-discount-label'),
+        printDiscountAmount: document.getElementById('print-discount-amount'),
+        printTotal: document.getElementById('print-total'),
+      };
+
+      /* =======================================================================
+         4. FORMATTING & UTILITY HELPERS
+         ======================================================================= */
+
+      /**
+       * Format currency in Indian numbering style (e.g., ₹2,500 or ₹1,250.50).
+       */
+      function formatINR(amount) {
+        const rounded = Math.round((Number(amount) || 0) * 100) / 100;
+        const hasDecimals = rounded % 1 !== 0;
+        return '₹' + rounded.toLocaleString('en-IN', {
+          minimumFractionDigits: hasDecimals ? 2 : 0,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      /**
+       * Escape HTML entities to keep rendered strings safe.
+       */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Highlight matching query text within a test name.
+       */
+      function highlightMatch(text, query) {
+        const safeText = escapeHtml(text);
+        if (!query) return safeText;
+        const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${escapedQuery})`, 'gi');
+        return safeText.replace(regex, '<mark class="bg-emerald-500/25 text-emerald-200 rounded px-0.5">$1</mark>');
+      }
+
+      /**
+       * Pad test serial number cleanly (#001).
+       */
+      function padSr(id) {
+        return String(id).padStart(3, '0');
+      }
+
+      /**
+       * Compute subtotal, clamped discount deduction, and net total.
+       */
+      function calculateTotals() {
+        const uniqueCount = state.selectedItems.length;
+        const totalQty = state.selectedItems.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = state.selectedItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+        let rawDiscount = Number(state.discountValue);
+        if (!Number.isFinite(rawDiscount) || rawDiscount < 0) rawDiscount = 0;
+
+        let discountAmount = 0;
+        let effectivePercent = 0;
+
+        if (subtotal > 0) {
+          if (state.discountType === 'percent') {
+            const clampedPercent = Math.min(rawDiscount, 100);
+            effectivePercent = clampedPercent;
+            discountAmount = (subtotal * clampedPercent) / 100;
+          } else {
+            discountAmount = Math.min(rawDiscount, subtotal);
+            effectivePercent = (discountAmount / subtotal) * 100;
+          }
+        }
+
+        const total = Math.max(0, subtotal - discountAmount);
+        return {
+          uniqueCount,
+          totalQty,
+          subtotal,
+          discountAmount,
+          effectivePercent,
+          total,
+        };
+      }
+
+      /**
+       * Display a sleek non-blocking macOS-style toast notification (optional Undo button).
+       */
+      function showToast(message, type = 'success', undoAction = null) {
+        try {
+          const toast = document.createElement('div');
+          const accentClass =
+            type === 'error'
+              ? 'border-rose-500/40 text-rose-200'
+              : type === 'info'
+              ? 'border-cyan-500/40 text-cyan-100'
+              : 'border-emerald-500/40 text-emerald-100';
+
+          const dotClass =
+            type === 'error'
+              ? 'bg-rose-400'
+              : type === 'info'
+              ? 'bg-cyan-400'
+              : 'bg-emerald-400';
+
+          toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#16161c]/95 border ${accentClass} shadow-2xl backdrop-blur-xl text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 translate-y-2`;
+
+          const dot = document.createElement('span');
+          dot.className = `w-2 h-2 rounded-full shrink-0 ${dotClass}`;
+          toast.appendChild(dot);
+
+          const textSpan = document.createElement('span');
+          textSpan.textContent = message;
+          toast.appendChild(textSpan);
+
+          if (typeof undoAction === 'function') {
+            const undoBtn = document.createElement('button');
+            undoBtn.type = 'button';
+            undoBtn.textContent = 'Undo';
+            undoBtn.className = 'ml-2 px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors';
+            undoBtn.addEventListener('click', () => {
+              undoAction();
+              toast.remove();
+            });
+            toast.appendChild(undoBtn);
+          }
+
+          els.toastContainer.appendChild(toast);
+
+          // Animate in
+          requestAnimationFrame(() => {
+            toast.classList.remove('opacity-0', 'translate-y-2');
+          });
+
+          const duration = undoAction ? 4500 : 2400;
+          setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.remove(), 280);
+          }, duration);
+        } catch (err) {
+          console.error('Toast error:', err);
+        }
+      }
+
+      /**
+       * Update the subtle price preview badge in the Report Selector header.
+       */
+      function updateLivePricePreview(test) {
+        if (!test) {
+          els.livePricePreview.classList.add('hidden');
+          els.livePricePreview.classList.remove('inline-flex');
+          els.livePricePreview.innerHTML = '';
+          return;
+        }
+        els.livePricePreview.innerHTML = `<span>#${padSr(test.id)}</span><span>•</span><span>${formatINR(test.price)}</span>`;
+        els.livePricePreview.classList.remove('hidden');
+        els.livePricePreview.classList.add('inline-flex');
+      }
+
+      /* =======================================================================
+         5. BILL MUTATIONS (Add, Increment, Decrement, Remove, Clear)
+         ======================================================================= */
+
+      /**
+       * Add a test to the bill. If it already exists, increments its quantity safely
+       * instead of creating duplicate rows.
+       */
+      function addTestToBill(testId, { silent = false } = {}) {
+        const test = TEST_BY_ID.get(Number(testId));
+        if (!test) return;
+
+        const existing = state.selectedItems.find((item) => item.id === test.id);
+        if (existing) {
+          existing.qty += 1;
+          state.lastHighlightedRowId = test.id;
+          if (!silent) {
+            showToast(`${test.name} already in bill — Qty updated to ${existing.qty}`, 'info');
+          }
+        } else {
+          state.selectedItems.push({
+            id: test.id,
+            name: test.name,
+            price: test.price,
+            qty: 1,
+          });
+          state.lastHighlightedRowId = test.id;
+          if (!silent) {
+            showToast(`Added ${test.name} (${formatINR(test.price)})`, 'success');
+          }
+        }
+
+        updateLivePricePreview(test);
+        renderAll();
+      }
+
+      /**
+       * Toggle a test in/out of the bill (used by Full Price List checkboxes).
+       */
+      function toggleTestInBill(testId) {
+        const id = Number(testId);
+        const idx = state.selectedItems.findIndex((item) => item.id === id);
+        if (idx >= 0) {
+          state.selectedItems.splice(idx, 1);
+        } else {
+          const test = TEST_BY_ID.get(id);
+          if (test) {
+            state.selectedItems.push({ id: test.id, name: test.name, price: test.price, qty: 1 });
+          }
+        }
+        renderAll();
+      }
+
+      /**
+       * Adjust test quantity by delta (+1 or -1). Removes item if qty hits 0.
+       */
+      function updateItemQty(testId, delta) {
+        const idx = state.selectedItems.findIndex((item) => item.id === Number(testId));
+        if (idx === -1) return;
+
+        const nextQty = state.selectedItems[idx].qty + delta;
+        if (nextQty <= 0) {
+          const removed = state.selectedItems[idx];
+          state.selectedItems.splice(idx, 1);
+          showToast(`Removed ${removed.name}`, 'info');
+        } else if (nextQty <= 99) {
+          state.selectedItems[idx].qty = nextQty;
+        }
+        renderAll();
+      }
+
+      /**
+       * Remove a test completely from the bill.
+       */
+      function removeTestFromBill(testId) {
+        const idx = state.selectedItems.findIndex((item) => item.id === Number(testId));
+        if (idx === -1) return;
+        const removed = state.selectedItems[idx];
+        state.selectedItems.splice(idx, 1);
+        showToast(`Removed ${removed.name}`, 'info');
+        renderAll();
+      }
+
+      /**
+       * Clear the entire bill with one-click Undo support (no browser confirm dialog).
+       */
+      function clearBill() {
+        if (state.selectedItems.length === 0) return;
+
+        state.undoSnapshot = {
+          items: state.selectedItems.map((i) => ({ ...i })),
+          discountValue: state.discountValue,
+          discountType: state.discountType,
+        };
+
+        state.selectedItems = [];
+        state.discountValue = 0;
+        els.discountInput.value = '0';
+        updateLivePricePreview(null);
+        renderAll();
+
+        showToast('Bill cleared', 'info', () => {
+          if (!state.undoSnapshot) return;
+          state.selectedItems = state.undoSnapshot.items;
+          state.discountValue = state.undoSnapshot.discountValue;
+          state.discountType = state.undoSnapshot.discountType;
+          els.discountInput.value = String(state.discountValue);
+          updateDiscountToggleUI();
+          state.undoSnapshot = null;
+          renderAll();
+          showToast('Bill restored', 'success');
+        });
+      }
+
+      /* =======================================================================
+         6. RENDERING FUNCTIONS
+         ======================================================================= */
+
+      /**
+       * Populate the standard HTML <select> dropdown once on initialization.
+       */
+      function populateNativeSelect() {
+        const fragment = document.createDocumentFragment();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Select Report Name (All 142 Lab Reports) --';
+        fragment.appendChild(placeholder);
+
+        LAB_TESTS.forEach((test) => {
+          const opt = document.createElement('option');
+          opt.value = String(test.id);
+          opt.textContent = `#${padSr(test.id)} — ${test.name} (${formatINR(test.price)})`;
+          fragment.appendChild(opt);
+        });
+
+        els.nativeSelect.innerHTML = '';
+        els.nativeSelect.appendChild(fragment);
+      }
+
+      /**
+       * Filter the 142 tests based on the current search query and render dropdown list.
+       */
+      function renderSearchableDropdown() {
+        const q = state.searchQuery.trim().toLowerCase();
+
+        if (!q) {
+          state.filteredTests = LAB_TESTS;
+        } else {
+          state.filteredTests = LAB_TESTS.filter((test) => {
+            return (
+              test.name.toLowerCase().includes(q) ||
+              String(test.id) === q ||
+              padSr(test.id).includes(q) ||
+              String(test.price).includes(q)
+            );
+          });
+        }
+
+        // Clamp active index
+        if (state.filteredTests.length === 0) {
+          state.activeIndex = -1;
+        } else if (state.activeIndex >= state.filteredTests.length) {
+          state.activeIndex = 0;
+        }
+
+        els.dropdownCount.textContent = `Showing ${state.filteredTests.length} of ${LAB_TESTS.length} reports`;
+
+        if (state.filteredTests.length === 0) {
+          els.dropdownList.innerHTML = `
+            <li class="px-4 py-8 text-center text-xs text-zinc-400">
+              No lab reports matched "<span class="text-zinc-200 font-medium">${escapeHtml(state.searchQuery)}</span>"
+            </li>
+          `;
+          return;
+        }
+
+        const selectedMap = new Map(state.selectedItems.map((i) => [i.id, i.qty]));
+        const html = state.filteredTests
+          .map((test, index) => {
+            const isActive = index === state.activeIndex;
+            const addedQty = selectedMap.get(test.id);
+            const activeBg = isActive
+              ? 'bg-emerald-500/15 border-l-2 border-l-emerald-400'
+              : 'hover:bg-white/[0.05] border-l-2 border-l-transparent';
+
+            const badge = addedQty
+              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 tabular-nums">Added ×${addedQty}</span>`
+              : '';
+
+            return `
+              <li
+                role="option"
+                data-test-id="${test.id}"
+                data-index="${index}"
+                aria-selected="${isActive}"
+                class="clickable px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors ${activeBg}"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-[11px] font-mono text-zinc-500 shrink-0 tabular-nums w-8">#${padSr(test.id)}</span>
+                  <span class="text-xs sm:text-sm text-zinc-100 font-medium truncate">${highlightMatch(test.name, state.searchQuery.trim())}</span>
+                  ${badge}
+                </div>
+                <span class="text-xs sm:text-sm font-semibold text-emerald-400 shrink-0 tabular-nums">${formatINR(test.price)}</span>
+              </li>
+            `;
+          })
+          .join('');
+
+        els.dropdownList.innerHTML = html;
+
+        // Keep highlighted option visible during keyboard navigation
+        if (state.activeIndex >= 0) {
+          const activeEl = els.dropdownList.querySelector(`[data-index="${state.activeIndex}"]`);
+          if (activeEl) {
+            activeEl.scrollIntoView({ block: 'nearest' });
+          }
+          updateLivePricePreview(state.filteredTests[state.activeIndex]);
+        }
+      }
+
+      /**
+       * Render the Quick Pick Common Tests chip bar.
+       */
+      function renderQuickPickChips() {
+        const selectedIds = new Set(state.selectedItems.map((i) => i.id));
+        els.quickPickChips.innerHTML = QUICK_PICK_CONFIG.map((cfg) => {
+          const test = TEST_BY_ID.get(cfg.id);
+          if (!test) return '';
+          const isSelected = selectedIds.has(cfg.id);
+          const chipStyle = isSelected
+            ? 'bg-emerald-500/15 text-emerald-200 border-emerald-500/40 hover:bg-emerald-500/25'
+            : 'bg-zinc-900/90 text-zinc-300 border-white/[0.08] hover:border-white/20 hover:bg-zinc-800/90 hover:text-white';
+
+          return `
+            <button
+              type="button"
+              data-quick-id="${test.id}"
+              title="${escapeHtml(test.name)} — ${formatINR(test.price)}"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all active:scale-[0.97] ${chipStyle}"
+            >
+              ${isSelected ? '<span class="text-emerald-400 font-bold">✓</span>' : '<span class="text-zinc-500">+</span>'}
+              <span>${escapeHtml(cfg.label)}</span>
+              <span class="text-[10px] text-zinc-400 tabular-nums">${formatINR(test.price)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      /**
+       * Render the Selected Reports table.
+       */
+      function renderSelectedTable() {
+        const count = state.selectedItems.length;
+        const totalQty = state.selectedItems.reduce((s, i) => s + i.qty, 0);
+
+        els.selectedCountBadge.textContent =
+          count === totalQty
+            ? `${count} ${count === 1 ? 'Test' : 'Tests'}`
+            : `${count} Tests (${totalQty} Qty)`;
+
+        if (count === 0) {
+          els.emptyBillState.classList.remove('hidden');
+          els.selectedTable.classList.add('hidden');
+          els.clearBillBtn.classList.add('hidden');
+          els.clearBillBtn.classList.remove('inline-flex');
+          els.selectedTbody.innerHTML = '';
+          return;
+        }
+
+        els.emptyBillState.classList.add('hidden');
+        els.selectedTable.classList.remove('hidden');
+        els.clearBillBtn.classList.remove('hidden');
+        els.clearBillBtn.classList.add('inline-flex');
+
+        els.selectedTbody.innerHTML = state.selectedItems
+          .map((item, idx) => {
+            const lineTotal = item.price * item.qty;
+            const pulseClass = item.id === state.lastHighlightedRowId ? 'animate-row-pulse' : '';
+            const isEachTest = item.name.toUpperCase().includes('EACH');
+
+            return `
+              <tr class="group hover:bg-white/[0.025] transition-colors ${pulseClass}">
+                <td class="py-3 pl-4 pr-2 align-middle">
+                  <span class="text-xs text-zinc-400 font-medium tabular-nums">${idx + 1}.</span>
+                </td>
+                <td class="py-3 px-2 align-middle">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs sm:text-sm font-medium text-zinc-100 leading-snug">${escapeHtml(item.name)}</span>
+                    <span class="text-[10px] font-mono text-zinc-500 bg-zinc-900 border border-white/[0.06] px-1.5 py-0.5 rounded tabular-nums">#${padSr(item.id)}</span>
+                    ${isEachTest ? '<span class="text-[10px] text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-1.5 py-0.5 rounded">Qty adjustable</span>' : ''}
+                  </div>
+                </td>
+                <td class="py-3 px-2 align-middle text-right text-xs sm:text-sm text-zinc-400 tabular-nums">
+                  ${formatINR(item.price)}
+                </td>
+                <td class="py-3 px-2 align-middle">
+                  <div class="inline-flex items-center justify-center rounded-lg bg-zinc-950 border border-white/[0.1] p-0.5 mx-auto">
+                    <button
+                      type="button"
+                      data-qty-dec="${item.id}"
+                      aria-label="Decrease quantity"
+                      class="w-7 h-7 rounded-md flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                    >
+                      −
+                    </button>
+                    <span class="w-7 text-center text-xs font-semibold text-white tabular-nums">${item.qty}</span>
+                    <button
+                      type="button"
+                      data-qty-inc="${item.id}"
+                      aria-label="Increase quantity"
+                      class="w-7 h-7 rounded-md flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                    >
+                      +
+                    </button>
+                  </div>
+                </td>
+                <td class="py-3 px-2 align-middle text-right text-xs sm:text-sm font-semibold text-emerald-300 tabular-nums">
+                  ${formatINR(lineTotal)}
+                </td>
+                <td class="py-3 pl-2 pr-4 align-middle text-right">
+                  <button
+                    type="button"
+                    data-remove-id="${item.id}"
+                    title="Remove test"
+                    aria-label="Remove ${escapeHtml(item.name)}"
+                    class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Reset pulse flag after rendering
+        state.lastHighlightedRowId = null;
+      }
+
+      /**
+       * Render the live Auto-Calculation Bill Summary.
+       */
+      function renderSummary() {
+        const { uniqueCount, totalQty, subtotal, discountAmount, effectivePercent, total } = calculateTotals();
+
+        els.summaryTestCount.textContent =
+          uniqueCount === totalQty ? `${uniqueCount}` : `${uniqueCount} (${totalQty} total qty)`;
+        els.summarySubtotal.textContent = formatINR(subtotal);
+        els.summaryDiscountAmount.textContent = `- ${formatINR(discountAmount)}`;
+        els.summaryTotal.textContent = formatINR(total);
+
+        if (discountAmount > 0) {
+          const pctLabel = Math.round(effectivePercent * 10) / 10;
+          els.summarySavingsNote.textContent = `You save ${formatINR(discountAmount)} (${pctLabel}% off)`;
+          els.summarySavingsNote.classList.remove('text-zinc-400');
+          els.summarySavingsNote.classList.add('text-emerald-300');
+        } else {
+          els.summarySavingsNote.textContent = 'Net estimate amount';
+          els.summarySavingsNote.classList.add('text-zinc-400');
+          els.summarySavingsNote.classList.remove('text-emerald-300');
+        }
+      }
+
+      /**
+       * Render the Full Price List Modal (all 142 tests with checkboxes).
+       */
+      function renderPriceListModal() {
+        if (els.modal.classList.contains('hidden')) return;
+
+        const q = els.modalSearch.value.trim().toLowerCase();
+        const sortBy = els.modalSort.value;
+        const selectedIds = new Set(state.selectedItems.map((i) => i.id));
+
+        let list = LAB_TESTS.filter((t) => {
+          if (!q) return true;
+          return (
+            t.name.toLowerCase().includes(q) ||
+            String(t.id) === q ||
+            padSr(t.id).includes(q) ||
+            String(t.price).includes(q)
+          );
+        });
+
+        list = [...list].sort((a, b) => {
+          if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
+          if (sortBy === 'price-asc') return a.price - b.price || a.id - b.id;
+          if (sortBy === 'price-desc') return b.price - a.price || a.id - b.id;
+          return a.id - b.id;
+        });
+
+        els.modalSelectedSummary.textContent = `${state.selectedItems.length} tests currently in bill`;
+
+        if (list.length === 0) {
+          els.modalTbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="py-10 text-center text-xs text-zinc-400">
+                No tests matched your filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        els.modalTbody.innerHTML = list
+          .map((test) => {
+            const checked = selectedIds.has(test.id);
+            const rowBg = checked ? 'bg-emerald-500/10' : 'hover:bg-white/[0.04]';
+            return `
+              <tr data-modal-toggle-id="${test.id}" class="clickable transition-colors ${rowBg}">
+                <td class="py-2.5 pl-4 pr-2 text-center">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-md border ${
+                    checked
+                      ? 'bg-emerald-500 border-emerald-400 text-zinc-950'
+                      : 'bg-zinc-950 border-zinc-700 text-transparent'
+                  } transition-all">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </span>
+                </td>
+                <td class="py-2.5 px-2 text-xs font-mono text-zinc-500 tabular-nums">#${padSr(test.id)}</td>
+                <td class="py-2.5 px-2 font-medium text-zinc-100">${highlightMatch(test.name, els.modalSearch.value.trim())}</td>
+                <td class="py-2.5 pl-2 pr-5 text-right font-semibold text-emerald-400 tabular-nums">${formatINR(test.price)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      /**
+       * Sync all UI regions together.
+       */
+      function renderAll() {
+        renderSelectedTable();
+        renderSummary();
+        renderQuickPickChips();
+        if (state.dropdownOpen) {
+          renderSearchableDropdown();
+        }
+        renderPriceListModal();
+      }
+
+      /* =======================================================================
+         7. DROPDOWN OPEN / CLOSE & MODE SWITCHING
+         ======================================================================= */
+
+      function openDropdown() {
+        state.dropdownOpen = true;
+        els.dropdownPanel.classList.remove('hidden');
+        els.searchInput.setAttribute('aria-expanded', 'true');
+        els.chevronIcon.classList.add('rotate-180');
+        renderSearchableDropdown();
+      }
+
+      function closeDropdown() {
+        state.dropdownOpen = false;
+        els.dropdownPanel.classList.add('hidden');
+        els.searchInput.setAttribute('aria-expanded', 'false');
+        els.chevronIcon.classList.remove('rotate-180');
+      }
+
+      function setDropdownMode(mode) {
+        state.dropdownMode = mode;
+        closeDropdown();
+        updateLivePricePreview(null);
+
+        if (mode === 'searchable') {
+          els.searchableWrapper.classList.remove('hidden');
+          els.nativeWrapper.classList.add('hidden');
+          els.selectorLabel.setAttribute('for', 'report-search-input');
+
+          els.modeSearchableBtn.classList.add('bg-zinc-800', 'text-white', 'shadow-sm');
+          els.modeSearchableBtn.classList.remove('text-zinc-400');
+          els.modeNativeBtn.classList.remove('bg-zinc-800', 'text-white', 'shadow-sm');
+          els.modeNativeBtn.classList.add('text-zinc-400');
+        } else {
+          els.searchableWrapper.classList.add('hidden');
+          els.nativeWrapper.classList.remove('hidden');
+          els.selectorLabel.setAttribute('for', 'native-report-select');
+
+          els.modeNativeBtn.classList.add('bg-zinc-800', 'text-white', 'shadow-sm');
+          els.modeNativeBtn.classList.remove('text-zinc-400');
+          els.modeSearchableBtn.classList.remove('bg-zinc-800', 'text-white', 'shadow-sm');
+          els.modeSearchableBtn.classList.add('text-zinc-400');
+
+          const currentNativeId = Number(els.nativeSelect.value);
+          if (currentNativeId) {
+            updateLivePricePreview(TEST_BY_ID.get(currentNativeId));
+          }
+        }
+      }
+
+      function updateDiscountToggleUI() {
+        if (state.discountType === 'percent') {
+          els.discountTypePercent.classList.add('bg-emerald-500/20', 'text-emerald-300');
+          els.discountTypePercent.classList.remove('text-zinc-400');
+          els.discountTypeFlat.classList.remove('bg-emerald-500/20', 'text-emerald-300');
+          els.discountTypeFlat.classList.add('text-zinc-400');
+        } else {
+          els.discountTypeFlat.classList.add('bg-emerald-500/20', 'text-emerald-300');
+          els.discountTypeFlat.classList.remove('text-zinc-400');
+          els.discountTypePercent.classList.remove('bg-emerald-500/20', 'text-emerald-300');
+          els.discountTypePercent.classList.add('text-zinc-400');
+        }
+      }
+
+      /* =======================================================================
+         8. COPY ESTIMATE (WhatsApp/SMS Ready) & PRINT RECEIPT
+         ======================================================================= */
+
+      /**
+       * Build a clean formatted text summary for WhatsApp / SMS sharing.
+       */
+      function buildEstimateText() {
+        const { uniqueCount, subtotal, discountAmount, effectivePercent, total } = calculateTotals();
+        const nowStr = new Date().toLocaleString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+
+        const lines = [
+          '*LIFELINE LABORATORY (Anand Branch)*',
+          'Sample Collection: 02692255454 / 9033155668 / 9904588777',
+          `Date: ${nowStr}`,
+          '--------------------------------',
+        ];
+
+        const pName = els.patientName.value.trim();
+        const pMobile = els.patientMobile.value.trim();
+        const pDoctor = els.refDoctor.value.trim();
+
+        if (pName) lines.push(`Patient: ${pName}`);
+        if (pMobile) lines.push(`Mobile: ${pMobile}`);
+        if (pDoctor) lines.push(`Ref. Dr.: ${pDoctor}`);
+        if (pName || pMobile || pDoctor) lines.push('--------------------------------');
+
+        lines.push(`*Selected Reports (${uniqueCount}):*`);
+        state.selectedItems.forEach((item, index) => {
+          const qtyTag = item.qty > 1 ? ` ×${item.qty}` : '';
+          lines.push(`${index + 1}. ${item.name}${qtyTag} — ${formatINR(item.price * item.qty)}`);
+        });
+
+        lines.push('--------------------------------');
+        lines.push(`Subtotal: ${formatINR(subtotal)}`);
+        if (discountAmount > 0) {
+          const discLabel =
+            state.discountType === 'percent'
+              ? `Discount (${Math.round(effectivePercent * 10) / 10}%)`
+              : 'Discount';
+          lines.push(`${discLabel}: - ${formatINR(discountAmount)}`);
+        }
+        lines.push(`*TOTAL AMOUNT: ${formatINR(total)}*`);
+
+        return lines.join('\n');
+      }
+
+      /**
+       * Copy text to clipboard using document.execCommand('copy') for iFrame reliability.
+       */
+      function copyEstimateToClipboard() {
+        if (state.selectedItems.length === 0) {
+          showToast('Please select at least one report first', 'error');
+          return;
+        }
+
+        const text = buildEstimateText();
+
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+
+          if (ok) {
+            showToast('Estimate copied — ready for WhatsApp / SMS!', 'success');
+          } else {
+            throw new Error('execCommand copy returned false');
+          }
+        } catch (err) {
+          // Graceful fallback
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+              .then(() => showToast('Estimate copied — ready for WhatsApp / SMS!', 'success'))
+              .catch(() => showToast('Unable to copy automatically in this browser', 'error'));
+          } else {
+            showToast('Unable to copy automatically in this browser', 'error');
+          }
+        }
+      }
+
+      /**
+       * Populate the hidden print receipt section and trigger window.print().
+       */
+      function printReceipt() {
+        if (state.selectedItems.length === 0) {
+          showToast('Please select at least one report to print a receipt', 'error');
+          return;
+        }
+
+        try {
+          const { uniqueCount, totalQty, subtotal, discountAmount, effectivePercent, total } = calculateTotals();
+          const now = new Date();
+          const receiptNo =
+            'LL-' +
+            String(now.getFullYear()).slice(-2) +
+            String(now.getMonth() + 1).padStart(2, '0') +
+            String(now.getDate()).padStart(2, '0') +
+            '-' +
+            String(Math.floor(1000 + Math.random() * 9000));
+
+          els.printReceiptNo.textContent = receiptNo;
+          els.printDateTime.textContent = now.toLocaleString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+
+          els.printPatientName.textContent = els.patientName.value.trim() || 'Walk-in Patient';
+          els.printPatientMobile.textContent = els.patientMobile.value.trim() || '—';
+          els.printRefDoctor.textContent = els.refDoctor.value.trim() || 'Self';
+
+          els.printItemsTbody.innerHTML = state.selectedItems
+            .map((item, idx) => `
+              <tr>
+                <td class="py-2 px-2">${idx + 1}</td>
+                <td class="py-2 px-2 font-mono">#${padSr(item.id)}</td>
+                <td class="py-2 px-2 font-medium">${escapeHtml(item.name)}</td>
+                <td class="py-2 px-2 text-right">${formatINR(item.price)}</td>
+                <td class="py-2 px-2 text-center">${item.qty}</td>
+                <td class="py-2 px-2 text-right font-semibold">${formatINR(item.price * item.qty)}</td>
+              </tr>
+            `)
+            .join('');
+
+          els.printTestCount.textContent =
+            uniqueCount === totalQty ? `${uniqueCount}` : `${uniqueCount} (${totalQty} Qty)`;
+          els.printSubtotal.textContent = formatINR(subtotal);
+
+          if (discountAmount > 0) {
+            els.printDiscountRow.style.display = 'flex';
+            els.printDiscountLabel.textContent =
+              state.discountType === 'percent'
+                ? `Discount (${Math.round(effectivePercent * 10) / 10}%):`
+                : 'Discount:';
+            els.printDiscountAmount.textContent = `- ${formatINR(discountAmount)}`;
+          } else {
+            els.printDiscountRow.style.display = 'none';
+          }
+
+          els.printTotal.textContent = formatINR(total);
+          window.print();
+        } catch (err) {
+          console.error('Print failed:', err);
+          showToast('Could not open print dialog', 'error');
+        }
+      }
+
+      /* =======================================================================
+         9. EVENT LISTENERS
+         ======================================================================= */
+
+      function bindEvents() {
+        // Mode Switcher
+        els.modeSearchableBtn.addEventListener('click', () => setDropdownMode('searchable'));
+        els.modeNativeBtn.addEventListener('click', () => setDropdownMode('native'));
+
+        // Searchable Dropdown Input interactions
+        els.searchInput.addEventListener('focus', () => {
+          openDropdown();
+        });
+
+        els.searchInput.addEventListener('click', () => {
+          if (!state.dropdownOpen) openDropdown();
+        });
+
+        els.searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          state.activeIndex = state.searchQuery.trim() ? 0 : -1;
+          els.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+          if (!state.dropdownOpen) {
+            openDropdown();
+          } else {
+            renderSearchableDropdown();
+          }
+        });
+
+        // Keyboard navigation (Up, Down, Enter, Escape)
+        els.searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (!state.dropdownOpen) {
+              openDropdown();
+              state.activeIndex = 0;
+              renderSearchableDropdown();
+              return;
+            }
+            if (state.filteredTests.length > 0) {
+              state.activeIndex = (state.activeIndex + 1) % state.filteredTests.length;
+              renderSearchableDropdown();
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!state.dropdownOpen) {
+              openDropdown();
+              return;
+            }
+            if (state.filteredTests.length > 0) {
+              state.activeIndex =
+                state.activeIndex <= 0 ? state.filteredTests.length - 1 : state.activeIndex - 1;
+              renderSearchableDropdown();
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (state.filteredTests.length > 0) {
+              const targetIdx = state.activeIndex >= 0 ? state.activeIndex : 0;
+              const chosen = state.filteredTests[targetIdx];
+              if (chosen) {
+                addTestToBill(chosen.id);
+                state.searchQuery = '';
+                els.searchInput.value = '';
+                els.clearSearchBtn.classList.add('hidden');
+                state.activeIndex = -1;
+                renderSearchableDropdown();
+              }
+            }
+          } else if (e.key === 'Escape') {
+            closeDropdown();
+            els.searchInput.blur();
+          }
+        });
+
+        // Chevron button toggles full 142 list
+        els.chevronBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.dropdownOpen) {
+            closeDropdown();
+          } else {
+            els.searchInput.focus();
+            openDropdown();
+          }
+        });
+
+        // Clear search button
+        els.clearSearchBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.searchQuery = '';
+          els.searchInput.value = '';
+          els.clearSearchBtn.classList.add('hidden');
+          state.activeIndex = -1;
+          updateLivePricePreview(null);
+          els.searchInput.focus();
+          openDropdown();
+        });
+
+        // Dedicated "+ Add Report" button beside searchable combobox
+        els.comboboxAddBtn.addEventListener('click', () => {
+          if (state.filteredTests.length === 0) {
+            showToast('No matching report to add', 'error');
+            return;
+          }
+          const targetIdx = state.activeIndex >= 0 ? state.activeIndex : 0;
+          const chosen = state.filteredTests[targetIdx];
+          if (chosen && (state.dropdownOpen || state.searchQuery.trim() !== '')) {
+            addTestToBill(chosen.id);
+            state.searchQuery = '';
+            els.searchInput.value = '';
+            els.clearSearchBtn.classList.add('hidden');
+            state.activeIndex = -1;
+            closeDropdown();
+          } else {
+            // If nothing typed or highlighted yet, open the dropdown for selection
+            els.searchInput.focus();
+            openDropdown();
+          }
+        });
+
+        // Click on dropdown option
+        els.dropdownList.addEventListener('click', (e) => {
+          const option = e.target.closest('li[data-test-id]');
+          if (!option) return;
+          const id = Number(option.dataset.testId);
+          addTestToBill(id);
+          state.searchQuery = '';
+          els.searchInput.value = '';
+          els.clearSearchBtn.classList.add('hidden');
+          state.activeIndex = -1;
+          closeDropdown();
+        });
+
+        // Hover over dropdown option shows live price preview
+        els.dropdownList.addEventListener('mouseover', (e) => {
+          const option = e.target.closest('li[data-test-id]');
+          if (!option) return;
+          const id = Number(option.dataset.testId);
+          const test = TEST_BY_ID.get(id);
+          if (test) updateLivePricePreview(test);
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+          if (state.dropdownOpen && !els.searchableWrapper.contains(e.target)) {
+            closeDropdown();
+          }
+        });
+
+        // Classic Native <select> Mode events
+        els.nativeSelect.addEventListener('change', () => {
+          const id = Number(els.nativeSelect.value);
+          updateLivePricePreview(id ? TEST_BY_ID.get(id) : null);
+        });
+
+        els.nativeAddBtn.addEventListener('click', () => {
+          const id = Number(els.nativeSelect.value);
+          if (!id) {
+            showToast('Please pick a report from the dropdown list', 'error');
+            els.nativeSelect.focus();
+            return;
+          }
+          addTestToBill(id);
+          els.nativeSelect.value = '';
+          updateLivePricePreview(null);
+        });
+
+        // Quick Pick Common Test Chips
+        els.quickPickChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-quick-id]');
+          if (!btn) return;
+          addTestToBill(Number(btn.dataset.quickId));
+        });
+
+        // Selected Tests Table interactions (Qty -, Qty +, Remove)
+        els.selectedTbody.addEventListener('click', (e) => {
+          const decBtn = e.target.closest('button[data-qty-dec]');
+          if (decBtn) {
+            updateItemQty(Number(decBtn.dataset.qtyDec), -1);
+            return;
+          }
+          const incBtn = e.target.closest('button[data-qty-inc]');
+          if (incBtn) {
+            updateItemQty(Number(incBtn.dataset.qtyInc), 1);
+            return;
+          }
+          const removeBtn = e.target.closest('button[data-remove-id]');
+          if (removeBtn) {
+            removeTestFromBill(Number(removeBtn.dataset.removeId));
+          }
+        });
+
+        // Clear Bill
+        els.clearBillBtn.addEventListener('click', clearBill);
+
+        // Discount Input & Toggle
+        els.discountInput.addEventListener('input', (e) => {
+          let val = parseFloat(e.target.value);
+          if (!Number.isFinite(val) || val < 0) val = 0;
+          if (state.discountType === 'percent' && val > 100) {
+            val = 100;
+            e.target.value = '100';
+          }
+          state.discountValue = val;
+          renderSummary();
+        });
+
+        els.discountTypePercent.addEventListener('click', () => {
+          state.discountType = 'percent';
+          if (state.discountValue > 100) {
+            state.discountValue = 100;
+            els.discountInput.value = '100';
+          }
+          updateDiscountToggleUI();
+          renderSummary();
+        });
+
+        els.discountTypeFlat.addEventListener('click', () => {
+          state.discountType = 'flat';
+          updateDiscountToggleUI();
+          renderSummary();
+        });
+
+        els.discountPresetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pct = Number(btn.dataset.discountPreset);
+            state.discountType = 'percent';
+            state.discountValue = pct;
+            els.discountInput.value = String(pct);
+            updateDiscountToggleUI();
+            renderSummary();
+          });
+        });
+
+        // Copy & Print Actions
+        els.copyEstimateBtn.addEventListener('click', copyEstimateToClipboard);
+        els.printReceiptBtn.addEventListener('click', printReceipt);
+
+        // Full Price List Modal Controls
+        const openModal = () => {
+          els.modal.classList.remove('hidden');
+          renderPriceListModal();
+          setTimeout(() => els.modalSearch.focus(), 50);
+        };
+        const closeModal = () => {
+          els.modal.classList.add('hidden');
+        };
+
+        els.openPricelistBtn.addEventListener('click', openModal);
+        els.closePricelistBtn.addEventListener('click', closeModal);
+        els.modalDoneBtn.addEventListener('click', closeModal);
+
+        els.modal.addEventListener('click', (e) => {
+          if (e.target === els.modal) closeModal();
+        });
+
+        els.modalSearch.addEventListener('input', renderPriceListModal);
+        els.modalSort.addEventListener('change', renderPriceListModal);
+
+        els.modalTbody.addEventListener('click', (e) => {
+          const row = e.target.closest('tr[data-modal-toggle-id]');
+          if (!row) return;
+          toggleTestInBill(Number(row.dataset.modalToggleId));
+        });
+
+        // Global Escape closes modal
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !els.modal.classList.contains('hidden')) {
+            closeModal();
+          }
+        });
+      }
+
+      /* =======================================================================
+         10. INITIALIZATION
+         ======================================================================= */
+      function init() {
+        try {
+          // Set formatted current date in Bill Summary header
+          els.liveDateLabel.textContent = new Date().toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          });
+
+          populateNativeSelect();
+          updateDiscountToggleUI();
+          bindEvents();
+          renderAll();
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
