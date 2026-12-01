@@ -489,8 +489,8 @@
                         </div>
 
                         <div class="col-span-6 md:col-span-4">
-                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Qty</label>
-                            <input id="otc-qty" type="number" min="1" value="1" class="w-full p-3 bg-[#090d16] border border-slate-700 rounded-xl text-sm font-black text-center focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-slate-100">
+                            <label id="otc-qty-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Qty</label>
+                            <input id="otc-qty" type="number" step="0.1" min="0.1" value="1" class="w-full p-3 bg-[#090d16] border border-slate-700 rounded-xl text-sm font-black text-center focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-slate-100">
                         </div>
                         <div class="col-span-6 md:col-span-8">
                             <button onclick="UI.addOTCToCart()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl border border-blue-500/40 h-[46px] cursor-pointer text-xs uppercase tracking-wide flex items-center justify-center gap-1.5"><i class="ri-add-circle-line text-base"></i>Add To Cart</button>
@@ -1399,6 +1399,41 @@
         </div>
     </div>
 
+    <div id="modal-edit-credit" class="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center hidden z-[110] p-4 no-print">
+        <div class="bg-[#111827] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col border border-slate-800">
+            <div class="bg-[#0d1321] border-b border-slate-800 p-4 text-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-sm uppercase tracking-wide flex items-center"><i class="ri-edit-box-line mr-2 text-amber-400 text-base"></i>Edit Credit Entry</h3>
+                <button onclick="UI.closeModal('modal-edit-credit')" class="text-slate-400 hover:text-white text-xl cursor-pointer"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <form id="form-edit-credit" class="space-y-4 text-sm font-medium text-slate-300" onsubmit="UI.handleEditCreditSubmit(event)">
+                    <input type="hidden" id="ec-id" value="">
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-slate-400 uppercase mb-1.5 tracking-wider">Reference Code</label>
+                        <input type="text" id="ec-ref" readonly class="w-full p-2.5 border border-slate-800 rounded-xl bg-[#0b101b] font-mono text-xs text-slate-400 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-slate-400 uppercase mb-1.5 tracking-wider">Patient Name *</label>
+                        <input type="text" id="ec-patient-name" required class="w-full p-2.5 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none focus:ring-2 focus:ring-blue-500/30 font-semibold text-slate-100">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase mb-1.5 tracking-wider">Total Credit (₹) *</label>
+                            <input type="number" step="0.01" min="0" id="ec-total-amount" required class="w-full p-2.5 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none focus:ring-2 focus:ring-blue-500/30 font-bold text-slate-100">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase mb-1.5 tracking-wider">Paid Amount (₹) *</label>
+                            <input type="number" step="0.01" min="0" id="ec-paid-amount" required class="w-full p-2.5 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none focus:ring-2 focus:ring-blue-500/30 font-bold text-slate-100">
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit" class="w-full py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl border border-amber-500/40 cursor-pointer">Update Credit Record</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- DAY-WISE COUNTER MODAL -->
     <div id="modal-daywise" class="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center hidden z-[100] p-4 no-print">
         <div class="w-full max-w-2xl bg-[#111827] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-slate-800">
@@ -2003,6 +2038,16 @@
                 return { clinic: db.clinicProfile || {}, patient, visits };
             }
 
+            static cleanPrescriptionText(rxText) {
+                if (!rxText) return rxText;
+                return rxText.split('\n').map(line => {
+                    if (/^\s*\d+\.\s*(Tab\.|Cap\.)/i.test(line)) {
+                        return line.replace(/\s*\(Strip\)/gi, '');
+                    }
+                    return line;
+                }).join('\n');
+            }
+
             static buildPatientPrescriptionHTML(patientId, useEsign = false, visitId = null) {
                 const { clinic, patient, visits } = this.getPatientExportData(patientId);
                 if (!patient) return '';
@@ -2013,7 +2058,7 @@
                     if(specific) targetVisit = specific;
                 }
                 
-                const rxText = targetVisit?.prescription || 'No prescription saved';
+                const rxText = targetVisit?.prescription ? this.cleanPrescriptionText(targetVisit.prescription) : 'No prescription saved';
                 const complaint = targetVisit?.complaint || 'Not recorded';
                 const diagnosis = targetVisit?.diagnosis || 'Not recorded';
                 const visitDate = targetVisit?.date || new Date().toLocaleDateString('en-IN');
@@ -2723,19 +2768,47 @@
                 
                 select.innerHTML = '<option value="" disabled selected>-- Select Medicine --</option>' + 
                     '<option value="SERVICE_OTHER" class="font-bold text-blue-400 bg-[#0d1321]">-- Medical Services (BP, RBS, Dressing) --</option>' +
-                    availableMeds.map(i => `<option value="${i.id}">${i.name} (Stock: ${parseFloat(Number(i.qty).toFixed(2))})</option>`).join('');
+                    availableMeds.map(i => {
+                        const isLiquidUnit = i.type === 'Vial' || (i.unitType && i.unitType.toUpperCase() === 'ML');
+                        const unitSuffix = isLiquidUnit ? ` ${i.unitType || 'ML'}` : '';
+                        return `<option value="${i.id}" data-type="${i.type || ''}" data-unittype="${i.unitType || ''}">${i.name} (Stock: ${parseFloat(Number(i.qty).toFixed(2))}${unitSuffix})</option>`;
+                    }).join('');
                 
                 this.handleOTCSelectChange();
             }
 
             static handleOTCSelectChange() {
-                const val = document.getElementById('otc-medicine-select')?.value;
+                const select = document.getElementById('otc-medicine-select');
+                const val = select?.value;
                 const opts = document.getElementById('otc-service-options');
+                const qtyLabel = document.getElementById('otc-qty-label');
+                const qtyInput = document.getElementById('otc-qty');
+
                 if(opts) {
                     if (val === 'SERVICE_OTHER') {
                         opts.classList.remove('hidden');
                     } else {
                         opts.classList.add('hidden');
+                    }
+                }
+
+                if (qtyLabel && qtyInput) {
+                    const selectedOpt = select?.options[select.selectedIndex];
+                    const medType = selectedOpt?.dataset?.type || '';
+                    const unitType = selectedOpt?.dataset?.unittype || '';
+                    const isLiquidUnit = medType === 'Vial' || unitType.toUpperCase() === 'ML';
+
+                    if (val && val !== 'SERVICE_OTHER' && isLiquidUnit) {
+                        const labelUnit = unitType || 'ML';
+                        qtyLabel.innerText = `Dispense Qty (${labelUnit})`;
+                        qtyInput.step = '0.1';
+                        qtyInput.min = '0.1';
+                        qtyInput.placeholder = `e.g. 3 ${labelUnit}`;
+                    } else {
+                        qtyLabel.innerText = 'Qty';
+                        qtyInput.step = '1';
+                        qtyInput.min = '1';
+                        qtyInput.placeholder = '1';
                     }
                 }
             }
@@ -3438,6 +3511,9 @@
                     if(directQty <= 0) { alert(`Please enter a valid Qty Given (${unitType}).`); return; }
                     lineContent = `${medNameWithPrefix} -- ${doseSelect.value} -- ${mealSelect.value} -- ${finalDuration} -- [Qty Dispensed: ${directQty} ${unitType}]`;
                     calculatedUnits = directQty;
+                } else if (medType === 'Tablet' || medType === 'Capsule') {
+                    lineContent = `${medNameWithPrefix} -- ${doseSelect.value} -- ${mealSelect.value} -- ${finalDuration}`;
+                    calculatedUnits = days * dailyCount;
                 } else {
                     lineContent = `${medNameWithPrefix} -- ${doseSelect.value} (${unitType}) -- ${mealSelect.value} -- ${finalDuration}`;
                     calculatedUnits = days * dailyCount;
@@ -3476,7 +3552,7 @@
                         if (existingVisit.deductions) {
                             existingVisit.deductions.forEach(oldDed => {
                                 const invItem = db.inventory.find(i => i.name === oldDed.name);
-                                if (invItem) invItem.qty += oldDed.qty;
+                                if (invItem) invItem.qty = Math.round((invItem.qty + oldDed.qty) * 100) / 100;
                             });
                         }
                     }
@@ -3505,7 +3581,7 @@
 
                 this.pendingStockDeductions.forEach(deduction => {
                     const invItem = db.inventory.find(i => i.name === deduction.name);
-                    if(invItem) invItem.qty = Math.max(0, invItem.qty - deduction.qty);
+                    if(invItem) invItem.qty = Math.max(0, Math.round((invItem.qty - deduction.qty) * 100) / 100);
                 });
 
                 if (vId) {
@@ -3613,7 +3689,7 @@
                 sale.cartItems.forEach(cartItem => {
                     if(!cartItem.isService) {
                         const invItem = db.inventory.find(i => i.id === cartItem.id);
-                        if (invItem) invItem.qty += cartItem.qty;
+                        if (invItem) invItem.qty = Math.round((invItem.qty + cartItem.qty) * 100) / 100;
                     }
                 });
 
@@ -3659,7 +3735,7 @@
                     sale.cartItems.forEach(cartItem => {
                         if(!cartItem.isService) {
                             const invItem = db.inventory.find(i => i.id === cartItem.id);
-                            if (invItem) invItem.qty += cartItem.qty;
+                            if (invItem) invItem.qty = Math.round((invItem.qty + cartItem.qty) * 100) / 100;
                         }
                     });
                 }
@@ -3673,7 +3749,7 @@
                 alert(`OTC Sale deleted successfully.`);
             }
 
-            // --- CONSOLIDATED CREDIT RENDERING ---
+            // --- CONSOLIDATED CREDIT RENDERING (WITH EDIT & DELETE) ---
             static renderCreditsList() {
                 const db = SystemStorage.read();
                 const container = document.getElementById('credits-list');
@@ -3702,16 +3778,92 @@
                             ${mathDisplay}
                             <div class="text-xs text-slate-400 mt-2 font-medium">Total: ₹${c.totalAmount.toFixed(2)} | Paid: ₹${c.paidAmount.toFixed(2)} | <span class="text-rose-400 font-bold ml-1">Remaining: ₹${remaining.toFixed(2)}</span></div>
                         </div>
-                        <div class="flex items-center gap-2 self-start md:self-auto w-full md:w-auto mt-2 md:mt-0">
+                        <div class="flex flex-wrap items-center gap-2 self-start md:self-auto w-full md:w-auto mt-2 md:mt-0">
                             <select id="pay-mode-${c.id}" class="p-2 border border-slate-700 rounded-lg text-xs font-bold text-slate-200 focus:outline-none bg-[#090d16]">
                                 <option value="Cash">Cash</option>
                                 <option value="UPI">UPI</option>
                             </select>
-                            <input type="number" id="pay-input-${c.id}" max="${remaining}" placeholder="Enter amount" class="w-full md:w-32 p-2 border border-slate-700 rounded-lg text-sm font-bold text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 bg-[#090d16]">
-                            <button onclick="UI.receiveCreditPayment('${c.id}')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg border border-emerald-500/40 cursor-pointer whitespace-nowrap">Receive</button>
+                            <input type="number" id="pay-input-${c.id}" max="${remaining}" placeholder="Enter amount" class="flex-1 md:flex-none md:w-28 p-2 border border-slate-700 rounded-lg text-sm font-bold text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 bg-[#090d16]">
+                            <button onclick="UI.receiveCreditPayment('${c.id}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg border border-emerald-500/40 cursor-pointer whitespace-nowrap">Receive</button>
+                            <button onclick="UI.editCreditRecord('${c.id}')" title="Edit Credit" class="px-2.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 text-xs font-bold rounded-lg cursor-pointer"><i class="ri-pencil-line"></i></button>
+                            <button onclick="UI.deleteCreditRecord('${c.id}')" title="Delete Credit" class="px-2.5 py-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-bold rounded-lg cursor-pointer"><i class="ri-delete-bin-6-line"></i></button>
                         </div>
                     </div>`;
                 }).join('');
+            }
+
+            static editCreditRecord(creditId) {
+                const db = SystemStorage.read();
+                const credit = (db.credits || []).find(c => c.id === creditId);
+                if (!credit) return;
+
+                document.getElementById('ec-id').value = credit.id;
+                document.getElementById('ec-ref').value = credit.ref || '';
+                document.getElementById('ec-patient-name').value = credit.patientName || '';
+                document.getElementById('ec-total-amount').value = Number(credit.totalAmount || 0);
+                document.getElementById('ec-paid-amount').value = Number(credit.paidAmount || 0);
+
+                this.openModal('modal-edit-credit');
+            }
+
+            static handleEditCreditSubmit(e) {
+                e.preventDefault();
+                const creditId = document.getElementById('ec-id').value;
+                const patientName = document.getElementById('ec-patient-name').value.trim();
+                const totalAmount = parseFloat(document.getElementById('ec-total-amount').value);
+                const paidAmount = parseFloat(document.getElementById('ec-paid-amount').value);
+
+                if (!patientName || isNaN(totalAmount) || totalAmount < 0 || isNaN(paidAmount) || paidAmount < 0) {
+                    alert("Please enter valid credit details.");
+                    return;
+                }
+                if (paidAmount > totalAmount) {
+                    alert("Paid amount cannot exceed Total Credit amount.");
+                    return;
+                }
+
+                const db = SystemStorage.read();
+                const credit = (db.credits || []).find(c => c.id === creditId);
+                if (!credit) return;
+
+                credit.patientName = patientName;
+                credit.totalAmount = totalAmount;
+                credit.paidAmount = paidAmount;
+                credit.pastAmount = 0;
+                credit.newAmount = 0;
+
+                SystemStorage.write(db);
+                this.closeModal('modal-edit-credit');
+                this.renderCreditsList();
+                alert("Credit record updated successfully.");
+            }
+
+            static deleteCreditRecord(creditId) {
+                const db = SystemStorage.read();
+                const idx = (db.credits || []).findIndex(c => c.id === creditId);
+                if (idx === -1) return;
+
+                const credit = db.credits[idx];
+                const hasOTCStock = credit.cartItems && credit.cartItems.some(item => !item.isService);
+                const msg = hasOTCStock
+                    ? "Are you sure you want to delete this credit entry? Associated OTC stock items will be restocked."
+                    : "Are you sure you want to delete this credit entry permanently?";
+
+                if (!confirm(msg)) return;
+
+                if (credit.cartItems && credit.cartItems.length > 0) {
+                    credit.cartItems.forEach(cartItem => {
+                        if (!cartItem.isService) {
+                            const invItem = db.inventory.find(i => i.id === cartItem.id);
+                            if (invItem) invItem.qty = Math.round((invItem.qty + cartItem.qty) * 100) / 100;
+                        }
+                    });
+                }
+
+                db.credits.splice(idx, 1);
+                SystemStorage.write(db);
+                this.renderCreditsList();
+                alert("Credit entry deleted successfully.");
             }
 
             static receiveCreditPayment(creditId) {
@@ -3750,7 +3902,7 @@
 
             static addOTCToCart() {
                 const medId = document.getElementById('otc-medicine-select').value;
-                const qty = parseInt(document.getElementById('otc-qty').value);
+                const qty = parseFloat(document.getElementById('otc-qty').value);
                 if (!medId || isNaN(qty) || qty <= 0) { alert("Please select a medicine and quantity."); return; }
                 
                 if (medId === 'SERVICE_OTHER') {
@@ -3764,16 +3916,26 @@
                     const med = db.inventory.find(i => i.id === medId);
                     if (!med) return;
                     
+                    const isLiquidUnit = med.type === 'Vial' || (med.unitType && med.unitType.toUpperCase() === 'ML');
+                    const unitSuffix = isLiquidUnit ? ` ${med.unitType || 'ML'}` : '';
                     const existing = this.otcCart.find(item => item.id === medId);
                     const currentCartQty = existing ? existing.qty : 0;
                     
-                    if (currentCartQty + qty > med.qty) {
-                        alert(`Insufficient stock! You only have ${parseFloat(Number(med.qty).toFixed(2))} left.`);
+                    if (currentCartQty + qty > med.qty + 1e-9) {
+                        alert(`Insufficient stock! You only have ${parseFloat(Number(med.qty).toFixed(2))}${unitSuffix} left.`);
                         return;
                     }
                     
-                    if (existing) existing.qty += qty;
-                    else this.otcCart.push({ id: med.id, name: med.name, qty: qty });
+                    if (existing) {
+                        existing.qty = Math.round((existing.qty + qty) * 100) / 100;
+                    } else {
+                        this.otcCart.push({
+                            id: med.id,
+                            name: med.name,
+                            qty: Math.round(qty * 100) / 100,
+                            unitType: isLiquidUnit ? (med.unitType || 'ML') : ''
+                        });
+                    }
                 }
                 
                 document.getElementById('otc-qty').value = 1;
@@ -3797,10 +3959,11 @@
                 
                 tbody.innerHTML = this.otcCart.map((item, index) => {
                     const serviceBadge = item.isService ? `<span class="bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] px-2 py-0.5 rounded font-bold ml-2">Service</span>` : "";
+                    const qtyDisplay = `${parseFloat(Number(item.qty).toFixed(2))}${item.unitType ? ' ' + item.unitType : ''}`;
                     return `
                     <tr class="border-b border-slate-800 hover:bg-slate-800/40 font-medium text-xs">
                         <td class="p-3 font-bold text-slate-200">${item.name} ${serviceBadge}</td>
-                        <td class="p-3 text-center text-slate-300 font-bold">${item.qty}</td>
+                        <td class="p-3 text-center text-slate-300 font-bold">${qtyDisplay}</td>
                         <td class="p-3 text-center">
                             <button onclick="UI.removeOTCFromCart(${index})" class="text-rose-400 hover:text-rose-300 cursor-pointer text-base"><i class="ri-close-line"></i></button>
                         </td>
@@ -3866,7 +4029,7 @@
                 this.otcCart.forEach(cartItem => {
                     if(!cartItem.isService) {
                         const invItem = db.inventory.find(i => i.id === cartItem.id);
-                        if (invItem) invItem.qty = Math.max(0, invItem.qty - cartItem.qty);
+                        if (invItem) invItem.qty = Math.max(0, Math.round((invItem.qty - cartItem.qty) * 100) / 100);
                     }
                 });
                 
@@ -4151,6 +4314,8 @@
                             <div class="text-rose-200 bg-rose-500/10 p-2.5 rounded-xl text-xs font-mono font-medium whitespace-pre-wrap border border-rose-500/25">${visit.treatmentPlan || 'N/A'}</div>
                         </div>` : '';
 
+                    const cleanedRx = visit.prescription ? this.cleanPrescriptionText(visit.prescription) : 'No prescription saved';
+
                     return `
                     <div class="bg-[#111827] border border-slate-800 rounded-2xl p-4">
                         <div class="flex items-center justify-between gap-3 mb-3">
@@ -4174,7 +4339,7 @@
                             ${treatHtml}
                             <div>
                                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Prescription Directives Matrix</div>
-                                <div class="text-slate-100 font-mono text-xs font-medium bg-[#090d16] p-3 rounded-xl border border-slate-800 whitespace-pre-wrap leading-relaxed">${visit.prescription || 'No prescription saved'}</div>
+                                <div class="text-slate-100 font-mono text-xs font-medium bg-[#090d16] p-3 rounded-xl border border-slate-800 whitespace-pre-wrap leading-relaxed">${cleanedRx}</div>
                             </div>
                         </div>
                         <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-slate-800">
@@ -4217,7 +4382,7 @@
                 document.getElementById('v-treatment-type').value = visit.treatmentType || 'None';
                 this.toggleTreatment();
                 document.getElementById('v-treatment-plan').value = visit.treatmentPlan || '';
-                document.getElementById('v-prescription').value = visit.prescription || '';
+                document.getElementById('v-prescription').value = visit.prescription ? this.cleanPrescriptionText(visit.prescription) : '';
             }
 
             static deleteSpecificPrescription(pId, vId) {
@@ -4227,7 +4392,7 @@
                     if (visitToDelete && visitToDelete.deductions) {
                         visitToDelete.deductions.forEach(deduction => {
                             const invItem = db.inventory.find(i => i.name === deduction.name);
-                            if (invItem) invItem.qty += deduction.qty;
+                            if (invItem) invItem.qty = Math.round((invItem.qty + deduction.qty) * 100) / 100;
                         });
                     }
                     db.visits = db.visits.filter(v => v.id !== vId);
@@ -4244,7 +4409,7 @@
                         if (visit.deductions) {
                             visit.deductions.forEach(deduction => {
                                 const invItem = db.inventory.find(i => i.name === deduction.name);
-                                if (invItem) invItem.qty += deduction.qty;
+                                if (invItem) invItem.qty = Math.round((invItem.qty + deduction.qty) * 100) / 100;
                             });
                         }
                     });
