@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Medicine Net Rate Calculator</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <style>
+    /* ==========================================================================
+       Dark Mode Design Tokens & Reset
+       ========================================================================== */
+    :root {
+      --bg-base: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.85);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(9, 13, 22, 0.72);
+      --input-border: rgba(255, 255, 255, 0.12);
+      --emerald: #10b981;
+      --teal: #14b8a6;
+      --accent-glow: rgba(16, 185, 129, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.3);
+      --warning-text: #fbbf24;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(16, 185, 129, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(20, 184, 166, 0.1), transparent 40%);
+      color: var(--text-primary);
+      line-height: 1.45;
+      padding: 14px 12px 28px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       Mobile-First Centered Container
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       Header
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 14px;
+      background: #060d18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      box-shadow:
+        0 0 18px rgba(16, 185, 129, 0.34),
+        0 0 8px rgba(6, 182, 212, 0.24),
+        0 4px 12px rgba(0, 0, 0, 0.42);
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-icon .logo-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .brand-icon .logo-fallback svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-text h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .btn-clear {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-clear:hover,
+    .btn-clear:active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ==========================================================================
+       Glassmorphism Cards
+       ========================================================================== */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+    }
+
+    /* ==========================================================================
+       Hero Result Card
+       ========================================================================== */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(145deg, rgba(16, 185, 129, 0.16) 0%, rgba(17, 24, 39, 0.92) 55%, rgba(20, 184, 166, 0.12) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hero-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6ee7b7;
+    }
+
+    .hero-rate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0 14px;
+    }
+
+    .hero-value-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hero-value {
+      font-size: 2.45rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #ffffff 15%, #6ee7b7 70%, #2dd4bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.35));
+    }
+
+    .hero-unit {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .btn-copy {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #6ee7b7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-copy:hover,
+    .btn-copy:active {
+      background: rgba(16, 185, 129, 0.25);
+      color: #ffffff;
+      transform: scale(0.97);
+    }
+
+    /* 3-Column Mini-Stats Strip */
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-box {
+      background: rgba(9, 13, 22, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-value.accent {
+      color: #34d399;
+    }
+
+    /* ==========================================================================
+       Input Controls (Thumb-Friendly, 16px+ font to prevent iOS zoom)
+       ========================================================================== */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-affix {
+      position: absolute;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .input-affix.prefix {
+      left: 14px;
+    }
+
+    .input-affix.suffix {
+      right: 14px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input.has-prefix {
+      padding-left: 32px;
+    }
+
+    input.has-suffix {
+      padding-right: 34px;
+    }
+
+    input[type="number"]::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--emerald);
+      background: rgba(9, 13, 22, 0.95);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Compact Scheme Row (Buy + Free) */
+    .scheme-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .scheme-sub {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sub-caption {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .plus-badge {
+      width: 34px;
+      height: 34px;
+      margin-bottom: 7px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    /* GST Input + Pills */
+    .gst-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .gst-pill {
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--input-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gst-pill:hover {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--text-primary);
+    }
+
+    .gst-pill.active {
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      border-color: transparent;
+      color: #042f2e;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Validation Notice */
+    .notice-bar {
+      display: none;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning-text);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .notice-bar.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       Calculation Breakdown Section
+       ========================================================================== */
+    .section-heading {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-heading svg {
+      color: var(--teal);
+    }
+
+    .breakdown-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 13, 22, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .breakdown-row.final {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .step-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .breakdown-row.final .step-badge {
+      background: var(--emerald);
+      color: #042f2e;
+    }
+
+    .step-text {
+      min-width: 0;
+    }
+
+    .step-title {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .step-math {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-result {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .breakdown-row.final .step-result {
+      color: #34d399;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       Toast Notification
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #ecfdf5;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       Footer
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 6px 8px 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <img
+            id="appLogoImg"
+            src="logo.png"
+            alt="App Logo"
+          />
+          <div id="appLogoFallback" class="logo-fallback" role="img" aria-label="Medicine Net Rate Calculator Logo">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Midnight Background & Metallic Rim -->
+                <radialGradient id="logoBg" cx="50%" cy="42%" r="65%">
+                  <stop offset="0%" stop-color="#112a36" />
+                  <stop offset="60%" stop-color="#091522" />
+                  <stop offset="100%" stop-color="#040912" />
+                </radialGradient>
+                <linearGradient id="metalRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#cbd5e1" />
+                  <stop offset="35%" stop-color="#5eead4" />
+                  <stop offset="70%" stop-color="#475569" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+
+                <!-- Glossy 3D Emerald Upper Cap -->
+                <linearGradient id="emeraldCap" x1="15%" y1="10%" x2="88%" y2="90%">
+                  <stop offset="0%" stop-color="#a7f3d0" />
+                  <stop offset="28%" stop-color="#10b981" />
+                  <stop offset="72%" stop-color="#059669" />
+                  <stop offset="100%" stop-color="#064e3b" />
+                </linearGradient>
+                <linearGradient id="capSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58" />
+                  <stop offset="45%" stop-color="#a7f3d0" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Translucent Cyber-Teal Lower Glass -->
+                <linearGradient id="tealGlass" x1="12%" y1="0%" x2="90%" y2="100%">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.52" />
+                  <stop offset="50%" stop-color="#06b6d4" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.62" />
+                </linearGradient>
+                <linearGradient id="keyGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#0891b2" stop-opacity="0.25" />
+                </linearGradient>
+
+                <!-- Soft Cyan/Emerald Glow -->
+                <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Outer Midnight Squircle with Metallic Rim -->
+              <rect x="2" y="2" width="116" height="116" rx="28" fill="url(#logoBg)" stroke="url(#metalRim)" stroke-width="3.2" />
+              <rect x="6.5" y="6.5" width="107" height="107" rx="23.5" fill="none" stroke="#2dd4bf" stroke-opacity="0.24" stroke-width="1" />
+
+              <!-- Subtle Cyber Grid & Orbital Cyan Arcs -->
+              <g stroke="#2dd4bf" stroke-opacity="0.14" stroke-width="0.9" fill="none">
+                <line x1="60" y1="12" x2="60" y2="108" />
+                <line x1="12" y1="60" x2="108" y2="60" />
+                <path d="M 20 82 Q 60 22 100 54" stroke-opacity="0.34" stroke="#22d3ee" stroke-width="1.2" />
+                <path d="M 24 62 Q 66 98 96 34" stroke-opacity="0.26" stroke="#34d399" stroke-width="1.1" />
+                <ellipse cx="60" cy="60" rx="41" ry="22" transform="rotate(-24 60 60)" stroke-opacity="0.25" />
+              </g>
+
+              <!-- Background Glowing % Accents -->
+              <text x="20" y="53" fill="#5eead4" fill-opacity="0.78" font-family="sans-serif" font-size="11" font-weight="700">%</text>
+              <text x="69" y="27" fill="#67e8f9" fill-opacity="0.82" font-family="sans-serif" font-size="11" font-weight="700">%</text>
+              <circle cx="94" cy="38" r="1.6" fill="#67e8f9" fill-opacity="0.7" />
+              <circle cx="28" cy="88" r="1.5" fill="#34d399" fill-opacity="0.65" />
+
+              <!-- Diagonally Tilted 3D Capsule-Calculator -->
+              <g transform="rotate(-40 60 60)" filter="url(#softGlow)">
+                <!-- Lower Translucent Cyan Glass Half -->
+                <path
+                  d="M 38 60 L 82 60 L 82 82 A 22 22 0 0 1 38 82 Z"
+                  fill="url(#tealGlass)"
+                  stroke="#5eead4"
+                  stroke-width="1.6"
+                />
+
+                <!-- Illuminated Calculator Keypads inside Lower Glass -->
+                <g font-family="sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">
+                  <!-- Top Left Key: % -->
+                  <rect x="43.5" y="64" width="14.5" height="12.5" rx="3" fill="url(#keyGlow)" stroke="#67e8f9" stroke-width="0.9" />
+                  <text x="50.75" y="70.4" fill="#ecfeff" font-size="7.5">%</text>
+
+                  <!-- Top Right Key: ₹ -->
+                  <rect x="61.5" y="64" width="14.5" height="12.5" rx="3" fill="url(#keyGlow)" stroke="#67e8f9" stroke-width="0.9" />
+                  <text x="68.75" y="70.5" fill="#ecfeff" font-size="7.8">₹</text>
+
+                  <!-- Bottom Left Key: + -->
+                  <rect x="43.5" y="79" width="10" height="11.5" rx="2.8" fill="url(#keyGlow)" stroke="#67e8f9" stroke-width="0.9" />
+                  <text x="48.5" y="84.8" fill="#ecfeff" font-size="8.2">+</text>
+
+                  <!-- Bottom Middle Key: - -->
+                  <rect x="55" y="79" width="10" height="11.5" rx="2.8" fill="url(#keyGlow)" stroke="#67e8f9" stroke-width="0.9" />
+                  <text x="60" y="84.4" fill="#ecfeff" font-size="8.5">−</text>
+
+                  <!-- Bottom Right Key: = -->
+                  <rect x="66.5" y="79" width="9.5" height="11.5" rx="2.8" fill="#14b8a6" fill-opacity="0.58" stroke="#99f6e4" stroke-width="0.9" />
+                  <text x="71.25" y="84.8" fill="#ffffff" font-size="8.2">=</text>
+                </g>
+
+                <!-- Upper Glossy Emerald Cap -->
+                <path
+                  d="M 38 60 L 38 38 A 22 22 0 0 1 82 38 L 82 60 Z"
+                  fill="url(#emeraldCap)"
+                  stroke="#6ee7b7"
+                  stroke-width="1.4"
+                />
+
+                <!-- Glossy Specular Highlight on Emerald Cap -->
+                <path
+                  d="M 43 56 L 43 38 A 17 17 0 0 1 56 22 L 54 56 Z"
+                  fill="url(#capSheen)"
+                />
+
+                <!-- Subtle Recessed Medical Cross Emblem on Green Cap -->
+                <path
+                  d="M 56.5 34 H 63.5 V 40.5 H 70 V 47.5 H 63.5 V 54 H 56.5 V 47.5 H 50 V 40.5 H 56.5 Z"
+                  fill="#044e3b"
+                  fill-opacity="0.58"
+                  stroke="#6ee7b7"
+                  stroke-opacity="0.48"
+                  stroke-width="1"
+                />
+
+                <!-- Glowing Center Seam Ring -->
+                <line x1="38" y1="60" x2="82" y2="60" stroke="#a7f3d0" stroke-width="1.6" stroke-opacity="0.85" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="brand-text">
+          <h1>Medicine Net Rate Calculator</h1>
+          <p>Scheme + GST Instant Calculator</p>
+        </div>
+      </div>
+
+      <button type="button" id="clearBtn" class="btn-clear" title="Clear all inputs">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+        </svg>
+        Clear
+      </button>
+    </header>
+
+    <!-- Prominent Hero Result Card -->
+    <section class="hero-card" aria-label="Final Net Rate Result">
+      <div class="hero-top">
+        <span class="hero-label">FINAL NET RATE</span>
+      </div>
+
+      <div class="hero-rate-row">
+        <div class="hero-value-wrap">
+          <span id="heroNetRate" class="hero-value tabular">₹0.00</span>
+        </div>
+
+        <button type="button" id="copyBtn" class="btn-copy" aria-label="Copy net rate" title="Copy net rate">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 3-Column Mini-Stats Strip -->
+      <div class="mini-stats">
+        <div class="stat-box">
+          <span class="stat-label">Total Qty</span>
+          <span id="statTotalQty" class="stat-value tabular">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Bill</span>
+          <span id="statTotalBill" class="stat-value tabular">₹0.00</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Scheme Disc.</span>
+          <span id="statDiscount" class="stat-value accent tabular">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator Inputs Card -->
+    <section class="glass-card" aria-label="Calculator Inputs">
+      <div class="form-stack">
+        <!-- Rate -->
+        <div class="field-group">
+          <label for="rateInput" class="field-label">Rate (₹)</label>
+          <div class="input-wrap">
+            <span class="input-affix prefix">₹</span>
+            <input
+              type="number"
+              id="rateInput"
+              class="has-prefix"
+              value=""
+              min="0"
+              step="any"
+              placeholder="10"
+              autocomplete="off"
+              inputmode="decimal"
+            />
+          </div>
+        </div>
+
+        <!-- Scheme Offer (Buy + Free) -->
+        <div class="field-group">
+          <span class="field-label">Scheme Offer (Buy + Free)</span>
+          <div class="scheme-row">
+            <div class="scheme-sub">
+              <label for="buyQtyInput" class="sub-caption">Buy Qty</label>
+              <input
+                type="number"
+                id="buyQtyInput"
+                value=""
+                min="0"
+                step="any"
+                placeholder="10"
+                autocomplete="off"
+                inputmode="decimal"
+              />
+            </div>
+
+            <div class="plus-badge" aria-hidden="true">+</div>
+
+            <div class="scheme-sub">
+              <label for="freeQtyInput" class="sub-caption">Free Qty</label>
+              <input
+                type="number"
+                id="freeQtyInput"
+                value=""
+                min="0"
+                step="any"
+                placeholder="2"
+                autocomplete="off"
+                inputmode="decimal"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- GST (%) + Quick-Select Pills -->
+        <div class="field-group">
+          <label for="gstInput" class="field-label">GST (%)</label>
+          <div class="input-wrap">
+            <input
+              type="number"
+              id="gstInput"
+              class="has-suffix"
+              value=""
+              min="0"
+              step="any"
+              placeholder="5"
+              autocomplete="off"
+              inputmode="decimal"
+            />
+            <span class="input-affix suffix">%</span>
+          </div>
+
+          <div class="gst-pills" role="group" aria-label="Quick select GST percentage">
+            <button type="button" class="gst-pill" data-gst="0">0%</button>
+            <button type="button" class="gst-pill" data-gst="5">5%</button>
+            <button type="button" class="gst-pill" data-gst="12">12%</button>
+            <button type="button" class="gst-pill" data-gst="18">18%</button>
+          </div>
+        </div>
+
+        <!-- Edge-Case Notice -->
+        <div id="noticeBar" class="notice-bar" role="status">
+          Enter a Rate and Buy Qty greater than 0 to calculate the net rate.
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact 4-Step Calculation Breakdown -->
+    <section class="glass-card" aria-label="Calculation Breakdown">
+      <h2 class="section-heading">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+        Calculation Breakdown
+      </h2>
+
+      <ol class="breakdown-list">
+        <li class="breakdown-row">
+          <div class="step-info">
+            <span class="step-badge">1</span>
+            <div class="step-text">
+              <span class="step-title">Buy Cost</span>
+              <span id="mathStep1" class="step-math tabular">—</span>
+            </div>
+          </div>
+          <span id="valStep1" class="step-result tabular">—</span>
+        </li>
+
+        <li class="breakdown-row">
+          <div class="step-info">
+            <span class="step-badge">2</span>
+            <div class="step-text">
+              <span class="step-title">Total Qty</span>
+              <span id="mathStep2" class="step-math tabular">—</span>
+            </div>
+          </div>
+          <span id="valStep2" class="step-result tabular">—</span>
+        </li>
+
+        <li class="breakdown-row">
+          <div class="step-info">
+            <span class="step-badge">3</span>
+            <div class="step-text">
+              <span class="step-title">Base Net Rate</span>
+              <span id="mathStep3" class="step-math tabular">—</span>
+            </div>
+          </div>
+          <span id="valStep3" class="step-result tabular">—</span>
+        </li>
+
+        <li class="breakdown-row final">
+          <div class="step-info">
+            <span class="step-badge">4</span>
+            <div class="step-text">
+              <span id="titleStep4" class="step-title">Add GST</span>
+              <span id="mathStep4" class="step-math tabular">—</span>
+            </div>
+          </div>
+          <span id="valStep4" class="step-result tabular">—</span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      © 2026 Dr.Meet P. Patel. All rights reserved.
+    </footer>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =======================================================================
+      // DOM Elements
+      // =======================================================================
+      const rateInput = document.getElementById("rateInput");
+      const buyQtyInput = document.getElementById("buyQtyInput");
+      const freeQtyInput = document.getElementById("freeQtyInput");
+      const gstInput = document.getElementById("gstInput");
+      const gstPills = document.querySelectorAll(".gst-pill");
+      const clearBtn = document.getElementById("clearBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const noticeBar = document.getElementById("noticeBar");
+      const toastEl = document.getElementById("toast");
+      const appLogoImg = document.getElementById("appLogoImg");
+      const appLogoFallback = document.getElementById("appLogoFallback");
+
+      // =======================================================================
+      // App Logo Loader (Uses local logo.png if available, else 3D SVG fallback)
+      // =======================================================================
+      function showLogoFallback() {
+        appLogoImg.style.display = "none";
+        appLogoFallback.style.display = "block";
+      }
+
+      appLogoImg.addEventListener("error", showLogoFallback);
+      appLogoImg.addEventListener("load", function () {
+        if (appLogoImg.naturalWidth === 0) {
+          showLogoFallback();
+        } else {
+          appLogoImg.style.display = "block";
+          appLogoFallback.style.display = "none";
+        }
+      });
+
+      if (appLogoImg.complete && appLogoImg.naturalWidth === 0) {
+        showLogoFallback();
+      }
+
+      // Hero Output Elements
+      const heroNetRateEl = document.getElementById("heroNetRate");
+      const statTotalQtyEl = document.getElementById("statTotalQty");
+      const statTotalBillEl = document.getElementById("statTotalBill");
+      const statDiscountEl = document.getElementById("statDiscount");
+
+      // Breakdown Elements
+      const mathStep1El = document.getElementById("mathStep1");
+      const valStep1El = document.getElementById("valStep1");
+      const mathStep2El = document.getElementById("mathStep2");
+      const valStep2El = document.getElementById("valStep2");
+      const mathStep3El = document.getElementById("mathStep3");
+      const valStep3El = document.getElementById("valStep3");
+      const titleStep4El = document.getElementById("titleStep4");
+      const mathStep4El = document.getElementById("mathStep4");
+      const valStep4El = document.getElementById("valStep4");
+
+      let latestNetRateText = "₹0.00";
+      let toastTimer = null;
+
+      // =======================================================================
+      // Formatting & Helper Functions
+      // =======================================================================
+      function formatINR(num, decimals) {
+        const d = typeof decimals === "number" ? decimals : 2;
+        if (!Number.isFinite(num)) return "₹0.00";
+        return "₹" + num.toLocaleString("en-IN", {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        });
+      }
+
+      function formatClean(num, maxDecimals) {
+        if (!Number.isFinite(num)) return "0";
+        return Number(num.toFixed(maxDecimals || 2)).toString();
+      }
+
+      function parseInput(el) {
+        const raw = el.value.trim();
+        if (raw === "") return 0;
+        const parsed = parseFloat(raw);
+        if (Number.isNaN(parsed) || parsed < 0) return 0;
+        return parsed;
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 1800);
+      }
+
+      function syncGstPills(gstVal, isEmpty) {
+        gstPills.forEach(function (pill) {
+          const pillVal = parseFloat(pill.getAttribute("data-gst"));
+          if (!isEmpty && pillVal === gstVal) {
+            pill.classList.add("active");
+          } else {
+            pill.classList.remove("active");
+          }
+        });
+      }
+
+      // =======================================================================
+      // Real-Time Calculation (Full Floating-Point Precision)
+      // =======================================================================
+      function calculate() {
+        const rateEmpty = rateInput.value.trim() === "";
+        const buyEmpty = buyQtyInput.value.trim() === "";
+        const freeEmpty = freeQtyInput.value.trim() === "";
+        const gstEmpty = gstInput.value.trim() === "";
+
+        const rate = parseInput(rateInput);
+        const buyQty = parseInput(buyQtyInput);
+        const freeQty = parseInput(freeQtyInput);
+        const gstPercent = parseInput(gstInput);
+
+        syncGstPills(gstPercent, gstEmpty);
+
+        // Before valid Rate (> 0) and Buy (> 0) are entered, show clean empty state
+        if (rate <= 0 || buyQty <= 0) {
+          const hasAnyInput = !rateEmpty || !buyEmpty || !freeEmpty || !gstEmpty;
+          if (hasAnyInput && (rate > 0 || buyQty > 0)) {
+            noticeBar.classList.add("visible");
+          } else {
+            noticeBar.classList.remove("visible");
+          }
+
+          latestNetRateText = "₹0.00";
+          heroNetRateEl.textContent = "₹0.00";
+          statTotalQtyEl.textContent = "0";
+          statTotalBillEl.textContent = "₹0.00";
+          statDiscountEl.textContent = "0%";
+
+          mathStep1El.textContent = "—";
+          valStep1El.textContent = "—";
+          mathStep2El.textContent = "—";
+          valStep2El.textContent = "—";
+          mathStep3El.textContent = "—";
+          valStep3El.textContent = "—";
+          titleStep4El.textContent = "Add GST";
+          mathStep4El.textContent = "—";
+          valStep4El.textContent = "—";
+          return;
+        }
+
+        noticeBar.classList.remove("visible");
+
+        // Exact math using full floating-point precision
+        const buyCost = rate * buyQty;
+        const totalQty = buyQty + freeQty;
+        const baseNetRate = buyCost / totalQty;
+        const finalNetRate = baseNetRate * (1 + gstPercent / 100);
+        const totalBill = buyCost * (1 + gstPercent / 100);
+        const schemeDisc = (freeQty / totalQty) * 100;
+
+        latestNetRateText = formatINR(finalNetRate, 2);
+
+        // Update Hero Card
+        heroNetRateEl.textContent = latestNetRateText;
+        statTotalQtyEl.textContent = formatClean(totalQty, 2);
+        statTotalBillEl.textContent = formatINR(totalBill, 2);
+        statDiscountEl.textContent = schemeDisc.toFixed(2) + "%";
+
+        // Update 4-Step Calculation Breakdown
+        mathStep1El.textContent = formatClean(buyQty, 2) + " × " + formatINR(rate, 2);
+        valStep1El.textContent = formatINR(buyCost, 2);
+
+        mathStep2El.textContent = formatClean(buyQty, 2) + " + " + formatClean(freeQty, 2);
+        valStep2El.textContent = formatClean(totalQty, 2);
+
+        mathStep3El.textContent = formatINR(buyCost, 2) + " ÷ " + formatClean(totalQty, 2);
+        valStep3El.textContent = formatINR(baseNetRate, 4);
+
+        titleStep4El.textContent = "Add GST (" + formatClean(gstPercent, 2) + "%)";
+        mathStep4El.textContent = formatINR(baseNetRate, 4) + " + " + formatClean(gstPercent, 2) + "%";
+        valStep4El.textContent = latestNetRateText;
+      }
+
+      // =======================================================================
+      // Clear All Inputs
+      // =======================================================================
+      function clearAllInputs() {
+        rateInput.value = "";
+        buyQtyInput.value = "";
+        freeQtyInput.value = "";
+        gstInput.value = "";
+        calculate();
+      }
+
+      // =======================================================================
+      // Clipboard Copy (iFrame-Safe via execCommand)
+      // =======================================================================
+      function copyNetRate() {
+        try {
+          const tempInput = document.createElement("textarea");
+          tempInput.value = latestNetRateText;
+          tempInput.setAttribute("readonly", "");
+          tempInput.style.position = "fixed";
+          tempInput.style.opacity = "0";
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, 99999);
+          document.execCommand("copy");
+          document.body.removeChild(tempInput);
+          showToast("Copied!");
+        } catch (err) {
+          showToast("Unable to copy");
+        }
+      }
+
+      // =======================================================================
+      // Event Listeners
+      // =======================================================================
+      [rateInput, buyQtyInput, freeQtyInput, gstInput].forEach(function (el) {
+        el.addEventListener("input", calculate);
+      });
+
+      gstPills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          gstInput.value = pill.getAttribute("data-gst");
+          calculate();
+        });
+      });
+
+      clearBtn.addEventListener("click", function () {
+        clearAllInputs();
+        rateInput.focus();
+        showToast("Inputs cleared");
+      });
+
+      copyBtn.addEventListener("click", copyNetRate);
+
+      // Ensure all inputs are cleared on initial load, refresh, or bfcache restore
+      document.addEventListener("DOMContentLoaded", clearAllInputs);
+      window.addEventListener("pageshow", clearAllInputs);
+
+      // Run immediately as well
+      clearAllInputs();
+    })();
+  </script>
+</body>
+</html>
