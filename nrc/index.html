@@ -4,8 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Medicine Net Rate Calculator</title>
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="application-name" content="Medicine Net Rate" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Net Rate" />
+  <!-- High-contrast embedded SVG favicon for instant 16px+ recognition without a name -->
+  <link
+    id="faviconSvg"
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='1' stop-color='%23059669'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230891b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%23090d16' stroke='url(%23b)' stroke-width='4'/%3E%3Cg transform='rotate(-38 28 32)'%3E%3Cpath d='M16 32V20a12 12 0 0 1 24 0v12z' fill='url(%23g)'/%3E%3Cpath d='M16 32h24v12a12 12 0 0 1-24 0z' fill='url(%23c)'/%3E%3Cline x1='16' y1='32' x2='40' y2='32' stroke='%23ffffff' stroke-width='2' stroke-opacity='0.7'/%3E%3C/g%3E%3Ccircle cx='46' cy='46' r='13' fill='%23090d16' stroke='%2334d399' stroke-width='2.6'/%3E%3Ctext x='46' y='52' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='18' font-weight='800'%3E%E2%82%B9%3C/text%3E%3C/svg%3E"
+  />
+  <link
+    id="shortcutIcon"
+    rel="shortcut icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2310b981'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2334d399'/%3E%3Cstop offset='1' stop-color='%23059669'/%3E%3C/linearGradient%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%230891b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='%23090d16' stroke='url(%23b)' stroke-width='4'/%3E%3Cg transform='rotate(-38 28 32)'%3E%3Cpath d='M16 32V20a12 12 0 0 1 24 0v12z' fill='url(%23g)'/%3E%3Cpath d='M16 32h24v12a12 12 0 0 1-24 0z' fill='url(%23c)'/%3E%3Cline x1='16' y1='32' x2='40' y2='32' stroke='%23ffffff' stroke-width='2' stroke-opacity='0.7'/%3E%3C/g%3E%3Ccircle cx='46' cy='46' r='13' fill='%23090d16' stroke='%2334d399' stroke-width='2.6'/%3E%3Ctext x='46' y='52' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='18' font-weight='800'%3E%E2%82%B9%3C/text%3E%3C/svg%3E"
+  />
+  <link id="faviconPng32" rel="icon" type="image/png" sizes="32x32" />
+  <link id="faviconPng192" rel="icon" type="image/png" sizes="192x192" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" />
+  <link id="appManifest" rel="manifest" />
   <style>
     /* ==========================================================================
        Dark Mode Design Tokens & Reset
@@ -977,7 +997,7 @@
 
     <!-- Footer -->
     <footer class="app-footer">
-      © 2026 Dr.Meet P. Patel. All Rights Reserved.
+      © 2026 Dr.Meet P. Patel. All rights reserved.
     </footer>
   </div>
 
@@ -1002,28 +1022,117 @@
       const toastEl = document.getElementById("toast");
       const appLogoImg = document.getElementById("appLogoImg");
       const appLogoFallback = document.getElementById("appLogoFallback");
+      const faviconSvgEl = document.getElementById("faviconSvg");
+      const shortcutIconEl = document.getElementById("shortcutIcon");
+      const faviconPng32El = document.getElementById("faviconPng32");
+      const faviconPng192El = document.getElementById("faviconPng192");
+      const appleTouchIconEl = document.getElementById("appleTouchIcon");
+      const appManifestEl = document.getElementById("appManifest");
 
       // =======================================================================
-      // App Logo Loader (Uses local logo.png if available, else 3D SVG fallback)
+      // Chrome Shortcut, PNG Favicon & Dynamic Web App Manifest Initializer
       // =======================================================================
+      let manifestBlobUrl = null;
+
       function showLogoFallback() {
         appLogoImg.style.display = "none";
         appLogoFallback.style.display = "block";
       }
 
-      appLogoImg.addEventListener("error", showLogoFallback);
-      appLogoImg.addEventListener("load", function () {
-        if (appLogoImg.naturalWidth === 0) {
-          showLogoFallback();
-        } else {
-          appLogoImg.style.display = "block";
-          appLogoFallback.style.display = "none";
-        }
-      });
-
-      if (appLogoImg.complete && appLogoImg.naturalWidth === 0) {
-        showLogoFallback();
+      function showLogoImage() {
+        appLogoImg.style.display = "block";
+        appLogoFallback.style.display = "none";
       }
+
+      function updateManifest(icon192, icon512) {
+        try {
+          if (manifestBlobUrl) {
+            URL.revokeObjectURL(manifestBlobUrl);
+          }
+          const manifestData = {
+            name: "Medicine Net Rate Calculator",
+            short_name: "Net Rate",
+            display: "standalone",
+            background_color: "#090d16",
+            theme_color: "#090d16",
+            icons: [
+              { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestData)], { type: "application/manifest+json" });
+          manifestBlobUrl = URL.createObjectURL(blob);
+          appManifestEl.href = manifestBlobUrl;
+        } catch (err) {
+          // Gracefully ignore manifest generation errors in restricted environments
+        }
+      }
+
+      function renderSvgToPng(svgImg, size) {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return "";
+          ctx.drawImage(svgImg, 0, 0, size, size);
+          return canvas.toDataURL("image/png");
+        } catch (err) {
+          return "";
+        }
+      }
+
+      function initIconsAndManifest() {
+        // 1. Render embedded high-contrast SVG favicon into crisp PNG sizes
+        const svgProbe = new Image();
+        svgProbe.onload = function () {
+          const png32 = renderSvgToPng(svgProbe, 32);
+          const png180 = renderSvgToPng(svgProbe, 180);
+          const png192 = renderSvgToPng(svgProbe, 192);
+          const png512 = renderSvgToPng(svgProbe, 512);
+
+          if (png32 && !faviconPng32El.dataset.localLogo) faviconPng32El.href = png32;
+          if (png180 && !appleTouchIconEl.dataset.localLogo) appleTouchIconEl.href = png180;
+          if (png192 && !faviconPng192El.dataset.localLogo) faviconPng192El.href = png192;
+          if (png192 && png512 && !appManifestEl.dataset.localLogo) {
+            updateManifest(png192, png512);
+          }
+        };
+        svgProbe.src = faviconSvgEl.href;
+
+        // 2. Probe for local logo.png; if found, upgrade header, favicons & manifest
+        const localProbe = new Image();
+        localProbe.onload = function () {
+          if (localProbe.naturalWidth > 0) {
+            showLogoImage();
+            faviconSvgEl.href = "logo.png";
+            faviconSvgEl.type = "image/png";
+            shortcutIconEl.href = "logo.png";
+
+            faviconPng32El.dataset.localLogo = "1";
+            faviconPng32El.href = "logo.png";
+
+            faviconPng192El.dataset.localLogo = "1";
+            faviconPng192El.href = "logo.png";
+
+            appleTouchIconEl.dataset.localLogo = "1";
+            appleTouchIconEl.href = "logo.png";
+
+            if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+              const absoluteLogoUrl = new URL("logo.png", window.location.href).href;
+              appManifestEl.dataset.localLogo = "1";
+              updateManifest(absoluteLogoUrl, absoluteLogoUrl);
+            }
+          } else {
+            showLogoFallback();
+          }
+        };
+        localProbe.onerror = showLogoFallback;
+        localProbe.src = "logo.png";
+      }
+
+      appLogoImg.addEventListener("error", showLogoFallback);
+      initIconsAndManifest();
 
       // Hero Output Elements
       const heroNetRateEl = document.getElementById("heroNetRate");
