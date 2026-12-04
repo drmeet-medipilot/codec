@@ -56,7 +56,7 @@
             color: #f1f5f9;
         }
 
-        /* Print layout adjustments for perfect A4 Prescriptions */
+        /* Print layout adjustments for perfect A4 Prescriptions & Certificates */
         @media print {
             @page { 
                 size: A4 portrait; 
@@ -185,6 +185,9 @@
             <button data-target="profit" class="nav-link w-full flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-400 rounded-xl hover:bg-slate-800/70 hover:text-slate-100 cursor-pointer">
                 <i class="ri-line-chart-line w-5 text-center text-lg"></i> <span>Profit Margin</span>
             </button>
+            <button data-target="certificates" class="nav-link w-full flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-400 rounded-xl hover:bg-slate-800/70 hover:text-slate-100 cursor-pointer">
+                <i class="ri-file-paper-2-line w-5 text-center text-lg"></i> <span>Medical Certificates</span>
+            </button>
             <button data-target="settings" class="nav-link w-full flex items-center space-x-3 px-4 py-3 text-sm font-semibold text-slate-400 rounded-xl hover:bg-slate-800/70 hover:text-slate-100 cursor-pointer">
                 <i class="ri-settings-4-line w-5 text-center text-lg"></i> <span>Clinic Settings</span>
             </button>
@@ -296,6 +299,7 @@
                 </div>
             </div>
         </section>
+
         <section id="mod-patients" class="erp-section hidden space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-5 gap-4">
                 <div>
@@ -750,6 +754,172 @@
                 </div>
             </div>
         </section>
+
+        <!-- MEDICAL CERTIFICATES SECTION -->
+        <section id="mod-certificates" class="erp-section hidden space-y-6">
+            <div class="border-b border-slate-800 pb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-black animated-heading pb-1">Medical Certificates</h2>
+                    <p class="text-xs text-slate-400 font-medium">Auto-generate Leave, Fitness, Unfit, OPD Attendance & Recovery Certificates by Patient Name and Date or Date Range</p>
+                </div>
+                <button onclick="UI.resetCertificateForm()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold cursor-pointer flex items-center self-start">
+                    <i class="ri-refresh-line text-sm mr-2"></i>New Certificate
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Generator Controls -->
+                <div class="lg:col-span-5 bg-[#111827] p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="font-bold text-base text-slate-100 flex items-center"><i class="ri-file-paper-2-line text-blue-400 mr-2 text-lg"></i>Auto Certificate Builder</h3>
+                        <span id="cert-edit-badge" class="hidden text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold uppercase">Editing</span>
+                    </div>
+
+                    <input type="hidden" id="cert-edit-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Search Patient Name</label>
+                            <div class="relative">
+                                <i class="ri-search-line absolute left-3 top-2.5 text-slate-500 text-sm"></i>
+                                <input id="cert-patient-search" type="text" oninput="UI.filterCertPatientDropdown()" placeholder="Type name, ID or mobile..." class="w-full pl-9 pr-3 py-2.5 bg-[#090d16] border border-slate-700 text-slate-100 placeholder-slate-500 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30 font-medium">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Certificate No.</label>
+                            <input id="cert-ref-num" type="text" readonly class="w-full p-2.5 bg-[#0b101b] border border-slate-800 rounded-xl text-xs font-mono text-slate-400 font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Select Patient *</label>
+                        <select id="cert-patient-id" onchange="UI.handleCertPatientChange()" class="w-full p-3 bg-[#090d16] border border-slate-700 text-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 font-medium"></select>
+                    </div>
+
+                    <div id="cert-matched-visits-badge" class="hidden text-[11px] bg-blue-500/10 border border-blue-500/25 text-blue-300 p-2.5 rounded-xl font-medium"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Certificate Type *</label>
+                            <select id="cert-type" onchange="UI.handleCertTypeChange()" class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer">
+                                <option value="Medical Leave Certificate">Medical Leave Certificate</option>
+                                <option value="Medical Fitness Certificate">Medical Fitness Certificate</option>
+                                <option value="Medical Unfit Certificate">Medical Unfit Certificate</option>
+                                <option value="Sickness & Fitness Certificate">Sickness & Fitness Certificate</option>
+                                <option value="OPD Attendance Certificate">OPD Attendance Certificate</option>
+                                <option value="Rest & Recovery Advice Certificate">Rest & Recovery Advice Certificate</option>
+                                <option value="Custom Medical Certificate">Custom Certificate</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Date Selection Mode</label>
+                            <select id="cert-date-mode" onchange="UI.handleCertDateModeChange()" class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer">
+                                <option value="RANGE">Date Range (From – To)</option>
+                                <option value="SINGLE">Single Date</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="cert-custom-title-container" class="hidden">
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Custom Certificate Heading *</label>
+                        <input id="cert-custom-title" type="text" oninput="UI.updateCertLivePreview()" placeholder="e.g. Medical Examination Certificate" class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 placeholder-slate-500 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="cert-from-date-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">From Date *</label>
+                            <input id="cert-from-date" type="date" onchange="UI.handleCertDateChange()" class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+                        <div id="cert-to-date-container">
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">To Date *</label>
+                            <input id="cert-to-date" type="date" onchange="UI.handleCertDateChange()" class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Issue Date</label>
+                            <input id="cert-issue-date" type="date" onchange="UI.updateCertLivePreview()" class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+                        <div id="cert-resume-date-container">
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Resume Duty / Fit From (Optional)</label>
+                            <input id="cert-resume-date" type="date" onchange="UI.handleCertDateChange()" class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Diagnosis / Clinical Condition (Auto-Fetched from Visits)</label>
+                        <input id="cert-diagnosis" type="text" oninput="UI.autoPopulateCertificateContent(false)" placeholder="Auto-filled from consultation record or enter manually..." class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 placeholder-slate-500 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Auto-Generated Certificate Statement</label>
+                            <button type="button" onclick="UI.autoPopulateCertificateContent(true)" class="text-[10px] text-blue-400 hover:text-blue-300 font-bold cursor-pointer flex items-center">
+                                <i class="ri-magic-line mr-1"></i>Auto-Fill Text
+                            </button>
+                        </div>
+                        <textarea id="cert-body" rows="5" oninput="UI.updateCertLivePreview()" placeholder="Select a patient and date to auto-create the medical certificate text..." class="w-full p-3 bg-[#090d16] border border-slate-700 text-slate-100 placeholder-slate-500 rounded-xl text-xs leading-relaxed font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Additional Advice / Remarks (Optional)</label>
+                        <input id="cert-remarks" type="text" oninput="UI.updateCertLivePreview()" placeholder="e.g. Advised complete bed rest and regular follow-up." class="w-full p-2.5 bg-[#090d16] border border-slate-700 text-slate-100 placeholder-slate-500 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                        <button type="button" onclick="UI.saveAndPrintCertificate()" class="py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl border border-blue-500/40 cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="ri-printer-line text-sm"></i><span>Save & Print</span>
+                        </button>
+                        <button type="button" onclick="UI.saveAndExportCertificatePDF()" class="py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl border border-emerald-500/40 cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="ri-file-pdf-2-line text-sm"></i><span>Save & Download PDF</span>
+                        </button>
+                        <button type="button" onclick="UI.saveCertificateRecord(true)" class="sm:col-span-2 py-2.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 font-bold text-xs rounded-xl border border-indigo-500/40 cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="ri-save-3-line text-sm"></i><span>Save Certificate to Registry</span>
+                        </button>
+                        <button id="cert-cancel-edit-btn" type="button" onclick="UI.resetCertificateForm()" class="hidden sm:col-span-2 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold text-xs rounded-xl cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="ri-close-circle-line text-sm"></i><span>Cancel Edit</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live A4 Preview -->
+                <div class="lg:col-span-7 bg-[#111827] p-5 rounded-2xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="font-bold text-sm text-slate-200 flex items-center"><i class="ri-eye-line text-emerald-400 mr-2 text-base"></i>Live Certificate Preview (A4 Format)</h3>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Includes Physical Stamp & Sign Area</span>
+                    </div>
+                    <div id="cert-live-preview" class="bg-white rounded-xl p-3 overflow-x-auto shadow-inner min-h-[540px]"></div>
+                </div>
+            </div>
+
+            <!-- Issued Certificates History -->
+            <div class="bg-[#111827] p-6 rounded-2xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+                    <h3 class="font-bold text-base text-slate-100 flex items-center"><i class="ri-file-list-3-line text-blue-400 mr-2 text-lg"></i>Issued Medical Certificates Registry</h3>
+                    <div class="relative w-full sm:w-72">
+                        <i class="ri-search-line absolute left-3 top-2.5 text-slate-500 text-sm"></i>
+                        <input id="cert-history-search" type="text" oninput="UI.renderCertificatesHistory()" placeholder="Filter by patient, type, or cert no..." class="w-full pl-9 pr-3 py-2 bg-[#090d16] border border-slate-700 rounded-xl text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-[#0d1321] text-slate-400 uppercase font-extrabold text-[10px] tracking-wider border-b border-slate-800">
+                                <th class="p-3">Issue Date</th>
+                                <th class="p-3">Cert No.</th>
+                                <th class="p-3">Patient Name</th>
+                                <th class="p-3">Certificate Type</th>
+                                <th class="p-3">Date / Period</th>
+                                <th class="p-3">Diagnosis</th>
+                                <th class="p-3 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cert-history-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
         
         <section id="mod-settings" class="erp-section hidden space-y-6">
             <div class="border-b border-slate-800 pb-5">
@@ -834,6 +1004,7 @@
             </div>
         </section>
     </main>
+
     <div id="modal-revisit" class="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center hidden z-[100] p-4 no-print">
         <div class="bg-[#111827] rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh] border border-slate-800">
             <div class="bg-[#0d1321] border-b border-slate-800 p-4 text-slate-100 flex justify-between items-center">
@@ -1098,7 +1269,7 @@
                                 </button>
                             </div>
                             
-                            <textarea id="v-treatment-plan" rows="2" placeholder="Administered treatments will map visually in this block space..." class="w-full p-2 border border-slate-700 rounded-lg bg-[#090d16] focus:outline-none text-xs font-semibold font-mono text-slate-200 placeholder-slate-500 mt-2"></textarea>
+                            <textarea id="v-treatment-plan" rows="2" oninput="UI.handleVisitTextEdited()" placeholder="Administered treatments will map visually in this block space..." class="w-full p-2 border border-slate-700 rounded-lg bg-[#090d16] focus:outline-none text-xs font-semibold font-mono text-slate-200 placeholder-slate-500 mt-2"></textarea>
                         </div>
                     </div>
 
@@ -1170,7 +1341,15 @@
                                 </button>
                             </div>
                         </div>
-                        <textarea id="v-prescription" rows="4" placeholder="Aggregated systemic prescriptions generate structurally here..." class="w-full p-3 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none font-mono text-sm leading-relaxed text-slate-100 placeholder-slate-500 font-medium"></textarea>
+                        <textarea id="v-prescription" rows="4" oninput="UI.handleVisitTextEdited()" placeholder="Aggregated systemic prescriptions generate structurally here..." class="w-full p-3 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none font-mono text-sm leading-relaxed text-slate-100 placeholder-slate-500 font-medium"></textarea>
+                        
+                        <div id="v-tracked-items-box" class="hidden bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center"><i class="ri-checkbox-multiple-line mr-1.5 text-xs"></i>Synced Stock & Profit Margin Entries (All Saved Entries)</span>
+                                <span id="v-tracked-count" class="text-[10px] font-mono text-slate-400 font-bold">0 items</span>
+                            </div>
+                            <div id="v-tracked-items-list" class="flex flex-wrap gap-1.5"></div>
+                        </div>
                     </div>
                     
                     <div class="bg-amber-500/10 p-3 rounded-xl text-xs text-amber-300 border border-amber-500/30 flex items-start font-medium leading-normal">
@@ -1539,8 +1718,9 @@
                     finance: [],
                     credits: [],
                     suppliers: [],
+                    certificates: [],
                     clinicProfile: { name: '', address: '', mobile: '', regno: '', doctor: '', degree: '', esignBase64: '', estampBase64: '', esignPin: '', upiId: '' },
-                    metadata: { lastUpdated: new Date().getTime(), softwareVersion: "2026.8.1 (YYMMDD Sequential Core)" }
+                    metadata: { lastUpdated: new Date().getTime(), softwareVersion: "2026.8.2 (YYMMDD Sequential Core + Certificates)" }
                 };
             }
 
@@ -1556,6 +1736,7 @@
                             const parsed = JSON.parse(localData);
                             const empty = this.initializeEmptySchema();
                             this.cache = { ...empty, ...parsed };
+                            if (!Array.isArray(this.cache.certificates)) this.cache.certificates = [];
                             this.cache.clinicProfile = { ...empty.clinicProfile, ...(parsed.clinicProfile || {}) };
                             this.cache.metadata = { ...empty.metadata, ...(parsed.metadata || {}) };
                         } catch(e) {
@@ -1623,10 +1804,12 @@
 
                     if (cloudData && cloudTime >= localTime) {
                         this.cache = { ...empty, ...cloudData };
+                        if (!Array.isArray(this.cache.certificates)) this.cache.certificates = [];
                         this.cache.clinicProfile = { ...empty.clinicProfile, ...(cloudData.clinicProfile || {}) };
                         localStorage.setItem(storageKey, JSON.stringify(this.cache));
                     } else if (localData && localTime > cloudTime) {
                         this.cache = { ...empty, ...localData };
+                        if (!Array.isArray(this.cache.certificates)) this.cache.certificates = [];
                         this.cache.clinicProfile = { ...empty.clinicProfile, ...(localData.clinicProfile || {}) };
                         await supabaseApp.from('clinic_vault').upsert({ clinic_id: currentUser.id, data: this.cache }, { onConflict: 'clinic_id' });
                     } else {
@@ -1644,6 +1827,7 @@
                 }
             }
         }
+
         /**
          * INTERFACE AND VIEW STATE LOGIC CONTROLLER MATRIX
          */
@@ -1713,6 +1897,7 @@
 
                 db.visits.forEach(v => { if(patientMap[v.patientId]) v.patientId = patientMap[v.patientId]; });
                 db.credits.forEach(c => { if(patientMap[c.patientId]) c.patientId = patientMap[c.patientId]; });
+                (db.certificates || []).forEach(cert => { if(patientMap[cert.patientId]) cert.patientId = patientMap[cert.patientId]; });
 
                 const todaysVisits = db.visits.filter(v => v.date === todayDate).sort((a,b) => a.timestamp - b.timestamp);
                 todaysVisits.forEach(v => {
@@ -1844,7 +2029,7 @@
 
             static async factoryResetData() {
                 if(!currentUser) return;
-                if(confirm("CRITICAL WARNING: This will permanently wipe ALL Patients, Inventory, Finance, and Settings for this account. Type 'YES' to confirm.")) {
+                if(confirm("CRITICAL WARNING: This will permanently wipe ALL Patients, Inventory, Finance, Certificates, and Settings for this account. Type 'YES' to confirm.")) {
                     const verification = prompt("Type 'YES' to confirm data wipe:");
                     if(verification === 'YES') {
                         const empty = SystemStorage.initializeEmptySchema();
@@ -2276,6 +2461,10 @@
                         document.querySelectorAll('.erp-section').forEach(sec => sec.classList.add('hidden'));
                         document.getElementById(`mod-${target}`).classList.remove('hidden');
                         
+                        if (target === 'certificates') {
+                            UI.initCertificateModuleIfEmpty();
+                        }
+
                         document.getElementById('sidebar').classList.add('hidden');
                         document.getElementById('sidebar').classList.remove('flex');
                     });
@@ -2325,6 +2514,7 @@
                     });
                 }
 
+                this.initCertificateModuleIfEmpty();
                 this.triggerGlobalAuditRefresh();
             }
 
@@ -2429,6 +2619,9 @@
                 this.renderBillingSummary();
                 this.renderCreditsList();
                 this.renderProfitMargin();
+                this.syncCertificateDropdowns(db);
+                this.renderCertificatesHistory();
+                this.updateCertLivePreview();
                 
                 this.renderAnalyticsMatrixCharts(totalRevenue, totalExpenses);
                 this.renderDashboardRecentPatients(db, filteredVisits);
@@ -2460,13 +2653,14 @@
                         }
                         
                         const invMatch = db.inventory.find(i => i.id === item.id || i.name === item.name);
+                        const qtyVal = parseFloat(item.qty) || 0;
                         if (invMatch) {
                             const ptrPerUnit = invMatch.purchase / (invMatch.unitQty || 1);
-                            const itemPtrTotal = ptrPerUnit * item.qty;
+                            const itemPtrTotal = ptrPerUnit * qtyVal;
                             totalPtrCost += itemPtrTotal;
-                            itemDetailsHtml += `<div class="text-[10px] text-slate-300 mb-0.5">• ${item.name} (Qty: ${item.qty}) <span class="text-slate-500">PTR: ₹${itemPtrTotal.toFixed(2)}</span></div>`;
+                            itemDetailsHtml += `<div class="text-[10px] text-slate-300 mb-0.5">• ${item.name} (Qty: ${parseFloat(qtyVal.toFixed(2))}) <span class="text-slate-500">PTR: ₹${itemPtrTotal.toFixed(2)}</span></div>`;
                         } else {
-                            itemDetailsHtml += `<div class="text-[10px] text-slate-300 mb-0.5">• ${item.name} (Qty: ${item.qty}) <span class="text-rose-400">Stock missing</span></div>`;
+                            itemDetailsHtml += `<div class="text-[10px] text-slate-300 mb-0.5">• ${item.name} (Qty: ${parseFloat(qtyVal.toFixed(2))}) <span class="text-rose-400">Stock missing</span></div>`;
                         }
                     });
 
@@ -2508,12 +2702,14 @@
                         const patientWithVisit = patParts.length > 1 ? patParts[1] : 'Unknown';
                         const patientName = patientWithVisit.split(' [Visit:')[0];
                         
-                        // Extract Visit ID to find what items were given
-                        const visitMatch = patientWithVisit.match(/\[Visit: (.*?)\]/);
+                        // Extract Visit ID to find ALL saved entries (old retained + newly added - removed)
+                        const visitMatch = patientWithVisit.match(/\[Visit:\s*(.*?)\]/);
                         if (visitMatch) {
-                            const visit = db.visits.find(v => v.id === visitMatch[1]);
-                            if (visit && visit.deductions) {
-                                itemsArray = visit.deductions;
+                            const visit = db.visits.find(v => v.id === visitMatch[1].trim());
+                            if (visit) {
+                                itemsArray = (visit.deductions && visit.deductions.length > 0)
+                                    ? visit.deductions
+                                    : this.reconcileVisitDeductions(visit.prescription || '', visit.treatmentPlan || '', [], db.inventory);
                             }
                         }
                         sourcePat = "Rx Bill: " + patientName;
@@ -2536,7 +2732,14 @@
                         itemsArray = c.cartItems || [];
                     } else if (c.ref && c.ref.includes("INV-")) {
                         sourcePat = "Rx Credit: " + c.patientName;
-                        itemsArray = [];
+                        if (c.visitId) {
+                            const visit = db.visits.find(v => v.id === c.visitId);
+                            if (visit) {
+                                itemsArray = (visit.deductions && visit.deductions.length > 0)
+                                    ? visit.deductions
+                                    : this.reconcileVisitDeductions(visit.prescription || '', visit.treatmentPlan || '', [], db.inventory);
+                            }
+                        }
                     }
                     
                     const calc = calculateTransactionPTR(itemsArray);
@@ -3371,6 +3574,7 @@
 
                 this.handlePrescriptionMedicineChange(); 
                 this.pendingStockDeductions = [];
+                this.renderTrackedVisitDeductions();
                 this.openModal('modal-visit');
             }
 
@@ -3438,15 +3642,233 @@
                     const unitType = invItem ? (invItem.unitType || 'Piece') : 'Piece';
                     lineContent = `${medSelect.value} -- ${qtyInput.value} ${unitType}`;
                     let deductQty = parseFloat(qtyInput.value) || 1;
-                    this.pendingStockDeductions.push({ name: medSelect.value, qty: deductQty });
+                    this.pendingStockDeductions.push({
+                        id: invItem ? invItem.id : '',
+                        name: medSelect.value,
+                        qty: Math.round(deductQty * 100) / 100,
+                        source: 'treatment'
+                    });
                     medSelect.selectedIndex = 0;
                     qtyInput.value = "";
                 }
                 
                 const currentText = planArea.value.trim();
-                const nextNum = currentText ? currentText.split('\n').length + 1 : 1;
+                const nextNum = currentText ? currentText.split('\n').filter(l => l.trim()).length + 1 : 1;
                 const finalLine = `${nextNum}. ${lineContent}`;
                 planArea.value = currentText ? currentText + "\n" + finalLine : finalLine;
+                this.renderTrackedVisitDeductions();
+            }
+
+            static parseDoseDailyCount(doseStr) {
+                if (!doseStr) return 2;
+                const clean = doseStr.replace(/\([^)]*\)/g, '').trim().toUpperCase();
+                if (clean === '1-1-1') return 3;
+                if (['1-0-0', '0-1-0', '0-0-1'].includes(clean)) return 1;
+                if (clean === '1-0-1') return 2;
+                if (clean === 'SOS') return 1;
+                if (clean.includes('-')) {
+                    const parts = clean.split('-');
+                    let sum = 0;
+                    let valid = true;
+                    parts.forEach(p => {
+                        const tok = p.trim();
+                        if (tok.includes('/')) {
+                            const [num, den] = tok.split('/').map(Number);
+                            if (!isNaN(num) && !isNaN(den) && den > 0) sum += (num / den);
+                            else valid = false;
+                        } else {
+                            const val = parseFloat(tok);
+                            if (!isNaN(val)) sum += val;
+                            else valid = false;
+                        }
+                    });
+                    if (valid && sum > 0) return Math.round(sum * 100) / 100;
+                }
+                return 2;
+            }
+
+            static extractMedNameFromLine(rawName, inventory = [], trackedPool = []) {
+                const cleaned = (rawName || '').trim();
+                if (!cleaned) return '';
+
+                const exactInv = inventory.find(i => (i.name || '').trim().toLowerCase() === cleaned.toLowerCase());
+                if (exactInv) return exactInv.name;
+
+                const stripped = cleaned.replace(/^(Tab\.|Cap\.|Sy\.|Oint\.|Drop\.|Lotion\.|Sachet\.|Vial\.|Amp\.|SN\.|Nab\.|[A-Za-z]{2,12}\.)\s*/i, '').trim();
+                if (stripped) {
+                    const invMatch = inventory.find(i => (i.name || '').trim().toLowerCase() === stripped.toLowerCase());
+                    if (invMatch) return invMatch.name;
+
+                    const trackedMatch = trackedPool.find(t => (t.name || '').trim().toLowerCase() === stripped.toLowerCase());
+                    if (trackedMatch) return trackedMatch.name;
+                }
+
+                const trackedExact = trackedPool.find(t => (t.name || '').trim().toLowerCase() === cleaned.toLowerCase());
+                if (trackedExact) return trackedExact.name;
+
+                return stripped || cleaned;
+            }
+
+            // RECONCILES ALL CURRENTLY PRESENT MEDICINES & TREATMENTS (OLD KEPT + NEW ADDED - REMOVED)
+            static reconcileVisitDeductions(rxText, treatText, trackedDeductions = [], inventory = []) {
+                const pool = (trackedDeductions || []).map(item => ({ ...item, _used: false }));
+                const results = [];
+
+                const consumeTrackedMatch = (medName, preferredSource) => {
+                    let idx = pool.findIndex(t => !t._used && (t.name || '').trim().toLowerCase() === medName.toLowerCase() && (!preferredSource || !t.source || t.source === preferredSource));
+                    if (idx === -1) {
+                        idx = pool.findIndex(t => !t._used && (t.name || '').trim().toLowerCase() === medName.toLowerCase());
+                    }
+                    if (idx !== -1) {
+                        pool[idx]._used = true;
+                        return pool[idx];
+                    }
+                    return null;
+                };
+
+                // 1. Parse In-Clinic Treatment Lines
+                const treatLines = (treatText || '').split('\n').map(l => l.trim()).filter(Boolean);
+                treatLines.forEach((rawLine, lineIdx) => {
+                    const body = rawLine.replace(/^\d+\.\s*/, '').trim();
+                    if (!body || /^Stitches\b/i.test(body) || /^Dressing\b/i.test(body)) return;
+
+                    const parts = body.split('--').map(p => p.trim());
+                    const medName = this.extractMedNameFromLine(parts[0], inventory, pool);
+                    if (!medName) return;
+
+                    const tracked = consumeTrackedMatch(medName, 'treatment');
+                    const invItem = inventory.find(i => (i.name || '').trim().toLowerCase() === medName.toLowerCase());
+
+                    let qty = tracked ? parseFloat(tracked.qty) : 1;
+                    if (parts[1]) {
+                        const numMatch = parts[1].match(/[\d.]+/);
+                        if (numMatch) {
+                            const parsedQty = parseFloat(numMatch[0]);
+                            if (!isNaN(parsedQty) && parsedQty > 0) qty = parsedQty;
+                        }
+                    }
+
+                    results.push({
+                        id: invItem ? invItem.id : (tracked?.id || ''),
+                        name: invItem ? invItem.name : medName,
+                        qty: Math.round((qty || 1) * 100) / 100,
+                        source: 'treatment',
+                        lineIndex: lineIdx
+                    });
+                });
+
+                // 2. Parse Prescription Lines
+                const rxLines = (rxText || '').split('\n').map(l => l.trim()).filter(Boolean);
+                rxLines.forEach((rawLine, lineIdx) => {
+                    const body = rawLine.replace(/^\d+\.\s*/, '').trim();
+                    if (!body) return;
+
+                    const parts = body.split('--').map(p => p.trim());
+                    const medName = this.extractMedNameFromLine(parts[0], inventory, pool);
+                    if (!medName) return;
+
+                    const tracked = consumeTrackedMatch(medName, 'rx');
+                    const invItem = inventory.find(i => (i.name || '').trim().toLowerCase() === medName.toLowerCase());
+
+                    let parsedQty = null;
+
+                    // Case A: Direct dispensed qty tag e.g. [Qty Dispensed: 1 Bottle]
+                    const directMatch = body.match(/\[Qty Dispensed:\s*([\d.]+)/i);
+                    if (directMatch) {
+                        const val = parseFloat(directMatch[1]);
+                        if (!isNaN(val) && val > 0) parsedQty = val;
+                    }
+
+                    // Case B: Vial / ML per dose format e.g. "2.5 ML per dose -- 1-0-1 -- After meal -- 5 days"
+                    if (parsedQty === null && parts[1] && /per dose/i.test(parts[1])) {
+                        const doseAmtMatch = parts[1].match(/[\d.]+/);
+                        const doseAmt = doseAmtMatch ? parseFloat(doseAmtMatch[0]) : 0;
+                        const dailyCount = this.parseDoseDailyCount(parts[2] || '');
+                        const durStr = parts[4] || parts[parts.length - 1] || '';
+                        const durMatch = durStr.match(/\d+/);
+                        const days = durMatch ? (parseInt(durMatch[0]) || 1) : 1;
+                        if (doseAmt > 0) parsedQty = doseAmt * dailyCount * days;
+                    }
+
+                    // Case C: Standard Tab/Cap/etc format e.g. "Tab. X -- 1-0-1 -- After meal -- 5 days"
+                    if (parsedQty === null && parts.length >= 2) {
+                        const dailyCount = this.parseDoseDailyCount(parts[1] || '');
+                        const durStr = parts[3] || parts[parts.length - 1] || '';
+                        const durMatch = durStr.match(/\d+/);
+                        const days = durMatch ? (parseInt(durMatch[0]) || 1) : 1;
+                        parsedQty = dailyCount * days;
+                    }
+
+                    const finalQty = (parsedQty !== null && !isNaN(parsedQty) && parsedQty > 0)
+                        ? parsedQty
+                        : (tracked ? (parseFloat(tracked.qty) || 1) : 1);
+
+                    results.push({
+                        id: invItem ? invItem.id : (tracked?.id || ''),
+                        name: invItem ? invItem.name : medName,
+                        qty: Math.round(finalQty * 100) / 100,
+                        source: 'rx',
+                        lineIndex: lineIdx
+                    });
+                });
+
+                return results;
+            }
+
+            static getActiveVisitDeductions() {
+                const db = SystemStorage.read();
+                const rxText = document.getElementById('v-prescription')?.value || '';
+                const treatText = document.getElementById('v-treatment-plan')?.value || '';
+                return this.reconcileVisitDeductions(rxText, treatText, this.pendingStockDeductions, db.inventory || []);
+            }
+
+            static handleVisitTextEdited() {
+                this.renderTrackedVisitDeductions();
+            }
+
+            static renderTrackedVisitDeductions() {
+                const box = document.getElementById('v-tracked-items-box');
+                const listEl = document.getElementById('v-tracked-items-list');
+                const countEl = document.getElementById('v-tracked-count');
+                if (!box || !listEl || !countEl) return;
+
+                const activeItems = this.getActiveVisitDeductions();
+                if (activeItems.length === 0) {
+                    box.classList.add('hidden');
+                    listEl.innerHTML = '';
+                    countEl.innerText = '0 items';
+                    return;
+                }
+
+                box.classList.remove('hidden');
+                countEl.innerText = `${activeItems.length} ${activeItems.length === 1 ? 'entry' : 'entries'}`;
+                listEl.innerHTML = activeItems.map((item, idx) => {
+                    const tagColor = item.source === 'treatment'
+                        ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                        : 'bg-blue-500/15 text-blue-300 border-blue-500/30';
+                    const tagLabel = item.source === 'treatment' ? 'Stat' : 'Rx';
+                    return `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold ${tagColor}">
+                        <span class="text-[9px] uppercase opacity-75">[${tagLabel}]</span>
+                        <span>${item.name}</span>
+                        <span class="font-mono text-emerald-300">×${parseFloat(Number(item.qty).toFixed(2))}</span>
+                        <button type="button" onclick="UI.removeTrackedVisitItem('${item.source}', ${item.lineIndex})" title="Remove this medicine entry" class="ml-0.5 hover:text-rose-300 cursor-pointer"><i class="ri-close-line text-xs"></i></button>
+                    </span>`;
+                }).join('');
+            }
+
+            static removeTrackedVisitItem(source, lineIndex) {
+                const areaId = source === 'treatment' ? 'v-treatment-plan' : 'v-prescription';
+                const area = document.getElementById(areaId);
+                if (!area) return;
+
+                const lines = area.value.split('\n').map(l => l.trim()).filter(Boolean);
+                if (lineIndex >= 0 && lineIndex < lines.length) {
+                    lines.splice(lineIndex, 1);
+                    const renumbered = lines.map((line, i) => `${i + 1}. ${line.replace(/^\d+\.\s*/, '')}`);
+                    area.value = renumbered.join('\n');
+                    this.renderTrackedVisitDeductions();
+                }
             }
 
             static addMedicineToPrescription() {
@@ -3494,9 +3916,7 @@
                 const durMatch = finalDuration.match(/\d+/);
                 const days = durMatch ? (parseInt(durMatch[0]) || 1) : 1;
                 
-                let dailyCount = 2;
-                if(doseSelect.value === '1-1-1') dailyCount = 3;
-                if(['1-0-0','0-1-0','0-0-1'].includes(doseSelect.value)) dailyCount = 1;
+                let dailyCount = this.parseDoseDailyCount(doseSelect.value);
 
                 const directQtyTypes = ['Syrup', 'Ointment', 'Drop', 'Lotion', 'Sachet', 'Nab', 'Other'];
                 let lineContent = "";
@@ -3520,16 +3940,22 @@
                 }
 
                 const currentText = rxArea.value.trim();
-                const nextNum = currentText ? currentText.split('\n').length + 1 : 1;
+                const nextNum = currentText ? currentText.split('\n').filter(l => l.trim()).length + 1 : 1;
                 const finalLine = `${nextNum}. ${lineContent}`;
                 rxArea.value = currentText ? currentText + "\n" + finalLine : finalLine;
                 
-                this.pendingStockDeductions.push({ name: medSelect.value, qty: calculatedUnits });
+                this.pendingStockDeductions.push({
+                    id: inventoryItem ? inventoryItem.id : '',
+                    name: medSelect.value,
+                    qty: Math.round(calculatedUnits * 100) / 100,
+                    source: 'rx'
+                });
                 medSelect.selectedIndex = 0;
                 durInput.value = "";
                 mlInput.value = "";
                 directQtyInput.value = "";
-                this.handlePrescriptionMedicineChange(); 
+                this.handlePrescriptionMedicineChange();
+                this.renderTrackedVisitDeductions();
             }
 
             static handleVisitSubmit(e) {
@@ -3543,6 +3969,7 @@
                 let visitTime = ts.time;
                 let visitTimestamp = ts.timestamp;
                 
+                // 1. Restore previously deducted stock if editing an existing consultation
                 if (vId) {
                     const existingVisit = db.visits.find(v => v.id === vId);
                     if (existingVisit) {
@@ -3551,12 +3978,28 @@
                         visitTimestamp = existingVisit.timestamp || ts.timestamp;
                         if (existingVisit.deductions) {
                             existingVisit.deductions.forEach(oldDed => {
-                                const invItem = db.inventory.find(i => i.name === oldDed.name);
-                                if (invItem) invItem.qty = Math.round((invItem.qty + oldDed.qty) * 100) / 100;
+                                const invItem = db.inventory.find(i => (oldDed.id && i.id === oldDed.id) || i.name === oldDed.name);
+                                if (invItem) invItem.qty = Math.round((invItem.qty + (parseFloat(oldDed.qty) || 0)) * 100) / 100;
                             });
                         }
                     }
                 }
+
+                const rxText = document.getElementById('v-prescription').value.trim();
+                const treatText = document.getElementById('v-treatment-plan').value.trim();
+
+                // 2. Reconcile ALL final active entries (old kept + newly added - removed)
+                const finalDeductions = this.reconcileVisitDeductions(
+                    rxText,
+                    treatText,
+                    this.pendingStockDeductions,
+                    db.inventory || []
+                ).map(item => ({
+                    id: item.id || '',
+                    name: item.name,
+                    qty: Math.round((parseFloat(item.qty) || 0) * 100) / 100,
+                    source: item.source || 'rx'
+                }));
 
                 const visitPayload = {
                     id: vId || UI.generateUniqueRef('VST-'),
@@ -3574,13 +4017,14 @@
                     },
                     investigations: document.getElementById('v-investigation-plan').value.trim(),
                     treatmentType: document.getElementById('v-treatment-type').value,
-                    treatmentPlan: document.getElementById('v-treatment-plan').value.trim(),
-                    prescription: document.getElementById('v-prescription').value.trim(),
-                    deductions: [...this.pendingStockDeductions] 
+                    treatmentPlan: treatText,
+                    prescription: rxText,
+                    deductions: finalDeductions
                 };
 
-                this.pendingStockDeductions.forEach(deduction => {
-                    const invItem = db.inventory.find(i => i.name === deduction.name);
+                // 3. Apply stock deduction for ALL final entries
+                finalDeductions.forEach(deduction => {
+                    const invItem = db.inventory.find(i => (deduction.id && i.id === deduction.id) || i.name === deduction.name);
                     if(invItem) invItem.qty = Math.max(0, Math.round((invItem.qty - deduction.qty) * 100) / 100);
                 });
 
@@ -3592,9 +4036,10 @@
                     db.visits.push(visitPayload);
                 }
 
+                this.pendingStockDeductions = [];
                 SystemStorage.write(db);
                 this.closeModal('modal-visit');
-                alert("Clinical prescription block locked and recorded safely.");
+                alert("Clinical prescription block locked and synced with Stock & Profit Margin.");
             }
 
             static renderAnalyticsMatrixCharts(revenue, expenses) {
@@ -4165,7 +4610,6 @@
                 document.getElementById('dashboard-timeframe').value = 'TODAY';
                 this.handleTimeframeChange();
             }
-
             static renderPatientsGrid(filterTerm = "") {
                 const db = SystemStorage.read();
                 const container = document.getElementById('patients-table-body');
@@ -4383,6 +4827,19 @@
                 this.toggleTreatment();
                 document.getElementById('v-treatment-plan').value = visit.treatmentPlan || '';
                 document.getElementById('v-prescription').value = visit.prescription ? this.cleanPrescriptionText(visit.prescription) : '';
+
+                // PRELOAD ALL EXISTING DEDUCTIONS SO RETAINED OLD ENTRIES + NEW EDITS STAY IN SYNC WITH STOCK & PROFIT MARGIN
+                if (Array.isArray(visit.deductions) && visit.deductions.length > 0) {
+                    this.pendingStockDeductions = JSON.parse(JSON.stringify(visit.deductions));
+                } else {
+                    this.pendingStockDeductions = this.reconcileVisitDeductions(
+                        visit.prescription || '',
+                        visit.treatmentPlan || '',
+                        [],
+                        db.inventory || []
+                    );
+                }
+                this.renderTrackedVisitDeductions();
             }
 
             static deleteSpecificPrescription(pId, vId) {
@@ -4391,7 +4848,7 @@
                     const visitToDelete = db.visits.find(v => v.id === vId);
                     if (visitToDelete && visitToDelete.deductions) {
                         visitToDelete.deductions.forEach(deduction => {
-                            const invItem = db.inventory.find(i => i.name === deduction.name);
+                            const invItem = db.inventory.find(i => (deduction.id && i.id === deduction.id) || i.name === deduction.name);
                             if (invItem) invItem.qty = Math.round((invItem.qty + deduction.qty) * 100) / 100;
                         });
                     }
@@ -4408,7 +4865,7 @@
                     patientVisits.forEach(visit => {
                         if (visit.deductions) {
                             visit.deductions.forEach(deduction => {
-                                const invItem = db.inventory.find(i => i.name === deduction.name);
+                                const invItem = db.inventory.find(i => (deduction.id && i.id === deduction.id) || i.name === deduction.name);
                                 if (invItem) invItem.qty = Math.round((invItem.qty + deduction.qty) * 100) / 100;
                             });
                         }
@@ -4930,6 +5387,640 @@
                 this.closeModal('modal-supplier');
                 this.viewVendorNetwork();
                 alert("Supplier pipeline synchronized successfully.");
+            }
+
+            // =========================================================================
+            // MEDICAL CERTIFICATES AUTO-GENERATION ENGINE
+            // =========================================================================
+            static getTodayISO() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            static addDaysISO(isoDateStr, daysToAdd) {
+                if (!isoDateStr) return '';
+                const parts = isoDateStr.split('-').map(Number);
+                if (parts.length !== 3) return '';
+                const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+                dt.setDate(dt.getDate() + daysToAdd);
+                const y = dt.getFullYear();
+                const m = String(dt.getMonth() + 1).padStart(2, '0');
+                const d = String(dt.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            static formatISODateIndian(isoDateStr) {
+                if (!isoDateStr) return '--/--/----';
+                const parts = isoDateStr.split('-');
+                if (parts.length !== 3) return isoDateStr;
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            static calculateInclusiveDays(fromISO, toISO) {
+                if (!fromISO || !toISO) return 1;
+                const f = fromISO.split('-').map(Number);
+                const t = toISO.split('-').map(Number);
+                const d1 = new Date(f[0], f[1] - 1, f[2]);
+                const d2 = new Date(t[0], t[1] - 1, t[2]);
+                const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+                return diff > 0 ? diff : 1;
+            }
+
+            static initCertificateModuleIfEmpty() {
+                const refEl = document.getElementById('cert-ref-num');
+                const fromEl = document.getElementById('cert-from-date');
+                const toEl = document.getElementById('cert-to-date');
+                const issueEl = document.getElementById('cert-issue-date');
+                const todayISO = this.getTodayISO();
+
+                if (refEl && !refEl.value) refEl.value = UI.generateUniqueRef('CERT-');
+                if (fromEl && !fromEl.value) fromEl.value = todayISO;
+                if (toEl && !toEl.value) toEl.value = todayISO;
+                if (issueEl && !issueEl.value) issueEl.value = todayISO;
+
+                this.syncCertificateDropdowns(SystemStorage.read());
+                this.handleCertDateModeChange(false);
+                this.updateCertLivePreview();
+            }
+
+            static syncCertificateDropdowns(db) {
+                const select = document.getElementById('cert-patient-id');
+                if (!select) return;
+                const currentVal = select.value;
+                const searchTerm = (document.getElementById('cert-patient-search')?.value || '').trim().toLowerCase();
+
+                let patients = [...(db.patients || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                if (searchTerm) {
+                    patients = patients.filter(p =>
+                        (p.name || '').toLowerCase().includes(searchTerm) ||
+                        (p.id || '').toLowerCase().includes(searchTerm) ||
+                        (p.mobile || '').includes(searchTerm)
+                    );
+                }
+
+                select.innerHTML = '<option value="">-- Select Patient --</option>' +
+                    patients.map(p => `<option value="${p.id}">${p.name} (${p.ageVal || 0} ${p.ageUnit || 'Yrs'}, ${p.gender || '-'}) - ${p.id}</option>`).join('');
+
+                if (currentVal && patients.some(p => p.id === currentVal)) {
+                    select.value = currentVal;
+                }
+            }
+
+            static filterCertPatientDropdown() {
+                this.syncCertificateDropdowns(SystemStorage.read());
+            }
+
+            static getCertMatchedVisits(patientId, dateMode, fromISO, toISO) {
+                const db = SystemStorage.read();
+                const allVisits = (db.visits || []).filter(v => v.patientId === patientId);
+                if (!allVisits.length) return { matched: [], fallbackLatest: null };
+
+                const parseISO = (iso) => {
+                    if (!iso) return null;
+                    const [y, m, d] = iso.split('-').map(Number);
+                    return new Date(y, m - 1, d);
+                };
+
+                const startDt = parseISO(fromISO);
+                const endDt = dateMode === 'SINGLE' ? startDt : (parseISO(toISO) || startDt);
+
+                let matched = [];
+                if (startDt && endDt) {
+                    const sTime = startDt.getTime();
+                    const eTime = endDt.getTime();
+                    matched = allVisits.filter(v => {
+                        const vDt = this.parseIndianDate(v.date);
+                        vDt.setHours(0, 0, 0, 0);
+                        return vDt.getTime() >= Math.min(sTime, eTime) && vDt.getTime() <= Math.max(sTime, eTime);
+                    });
+                }
+
+                const sortedAll = [...allVisits].sort((a, b) => this.parseIndianDate(b.date) - this.parseIndianDate(a.date));
+                return { matched, fallbackLatest: sortedAll[0] || null };
+            }
+
+            static handleCertPatientChange() {
+                const patientId = document.getElementById('cert-patient-id')?.value;
+                if (!patientId) {
+                    const badge = document.getElementById('cert-matched-visits-badge');
+                    if (badge) badge.classList.add('hidden');
+                    this.updateCertLivePreview();
+                    return;
+                }
+                this.syncCertFromPatientAndDates(true);
+            }
+
+            static handleCertDateModeChange(shouldAutoFill = true) {
+                const mode = document.getElementById('cert-date-mode')?.value || 'RANGE';
+                const toContainer = document.getElementById('cert-to-date-container');
+                const fromLabel = document.getElementById('cert-from-date-label');
+
+                if (mode === 'SINGLE') {
+                    if (toContainer) toContainer.classList.add('hidden');
+                    if (fromLabel) fromLabel.innerText = 'Certificate Date *';
+                } else {
+                    if (toContainer) toContainer.classList.remove('hidden');
+                    if (fromLabel) fromLabel.innerText = 'From Date *';
+                }
+
+                if (shouldAutoFill) {
+                    this.handleCertDateChange();
+                }
+            }
+
+            static handleCertTypeChange() {
+                const certType = document.getElementById('cert-type')?.value || 'Medical Leave Certificate';
+                const customBox = document.getElementById('cert-custom-title-container');
+                if (customBox) {
+                    if (certType === 'Custom Medical Certificate') customBox.classList.remove('hidden');
+                    else customBox.classList.add('hidden');
+                }
+                this.autoPopulateCertificateContent(true);
+            }
+
+            static handleCertDateChange() {
+                const mode = document.getElementById('cert-date-mode')?.value || 'RANGE';
+                const fromISO = document.getElementById('cert-from-date')?.value || '';
+                const toEl = document.getElementById('cert-to-date');
+                if (mode === 'RANGE' && fromISO && toEl && toEl.value && toEl.value < fromISO) {
+                    toEl.value = fromISO;
+                }
+                this.syncCertFromPatientAndDates(false);
+            }
+
+            static syncCertFromPatientAndDates(preferDateReset = false) {
+                const patientId = document.getElementById('cert-patient-id')?.value;
+                const mode = document.getElementById('cert-date-mode')?.value || 'RANGE';
+                const fromISO = document.getElementById('cert-from-date')?.value || this.getTodayISO();
+                const toISO = document.getElementById('cert-to-date')?.value || fromISO;
+                const badge = document.getElementById('cert-matched-visits-badge');
+                const diagInput = document.getElementById('cert-diagnosis');
+
+                if (!patientId) {
+                    if (badge) badge.classList.add('hidden');
+                    this.updateCertLivePreview();
+                    return;
+                }
+
+                const { matched, fallbackLatest } = this.getCertMatchedVisits(patientId, mode, fromISO, toISO);
+
+                if (matched.length > 0) {
+                    const uniqueDiags = [...new Set(matched.map(v => (v.diagnosis || '').trim()).filter(Boolean))];
+                    if (diagInput && uniqueDiags.length > 0) {
+                        diagInput.value = uniqueDiags.join(', ');
+                    }
+                    if (badge) {
+                        badge.innerHTML = `<i class="ri-checkbox-circle-line mr-1 text-emerald-400"></i>Auto-matched <b>${matched.length}</b> consultation record(s) in selected date period (${matched.map(v => v.date).join(', ')}).`;
+                        badge.classList.remove('hidden');
+                    }
+                } else if (fallbackLatest) {
+                    if (diagInput && (!diagInput.value.trim() || preferDateReset)) {
+                        diagInput.value = fallbackLatest.diagnosis || fallbackLatest.complaint || '';
+                    }
+                    if (badge) {
+                        badge.innerHTML = `<i class="ri-information-line mr-1 text-amber-400"></i>No visit on exact selected date(s). Auto-filled diagnosis from latest visit on <b>${fallbackLatest.date}</b>.`;
+                        badge.classList.remove('hidden');
+                    }
+                } else {
+                    if (badge) {
+                        badge.innerHTML = `<i class="ri-information-line mr-1 text-slate-400"></i>No consultation history recorded yet for this patient. Enter diagnosis manually if required.`;
+                        badge.classList.remove('hidden');
+                    }
+                }
+
+                this.autoPopulateCertificateContent(true);
+            }
+
+            static autoPopulateCertificateContent(forceOverwrite = true) {
+                const db = SystemStorage.read();
+                const patientId = document.getElementById('cert-patient-id')?.value;
+                const patient = (db.patients || []).find(p => p.id === patientId);
+                const bodyEl = document.getElementById('cert-body');
+                if (!bodyEl) return;
+
+                if (!patient) {
+                    this.updateCertLivePreview();
+                    return;
+                }
+
+                const certType = document.getElementById('cert-type')?.value || 'Medical Leave Certificate';
+                const dateMode = document.getElementById('cert-date-mode')?.value || 'RANGE';
+                const fromISO = document.getElementById('cert-from-date')?.value || this.getTodayISO();
+                const toISO = document.getElementById('cert-to-date')?.value || fromISO;
+                const resumeISO = document.getElementById('cert-resume-date')?.value || '';
+                const diagnosis = (document.getElementById('cert-diagnosis')?.value || '').trim() || 'medical illness / clinical observation';
+
+                const fromFmt = this.formatISODateIndian(fromISO);
+                const toFmt = this.formatISODateIndian(toISO);
+                const resumeFmt = resumeISO ? this.formatISODateIndian(resumeISO) : this.formatISODateIndian(this.addDaysISO(dateMode === 'SINGLE' ? fromISO : toISO, 1));
+                const totalDays = dateMode === 'SINGLE' ? 1 : this.calculateInclusiveDays(fromISO, toISO);
+                const dayWord = totalDays === 1 ? 'day' : 'days';
+
+                const titlePrefix = patient.gender === 'Female' ? 'Ms./Mrs.' : (patient.gender === 'Male' ? 'Mr.' : 'Mr./Ms.');
+                const pronounSub = patient.gender === 'Female' ? 'She' : (patient.gender === 'Male' ? 'He' : 'The patient');
+                const pronounObj = patient.gender === 'Female' ? 'her' : (patient.gender === 'Male' ? 'his' : 'their');
+                const ageLabel = `${patient.ageVal || '--'} ${patient.ageUnit || 'Years'}`;
+
+                const datePhrase = dateMode === 'SINGLE'
+                    ? `on ${fromFmt} (1 day)`
+                    : `from ${fromFmt} to ${toFmt} (${totalDays} ${dayWord}, both days inclusive)`;
+
+                let text = '';
+                switch (certType) {
+                    case 'Medical Leave Certificate':
+                        text = `This is to certify that ${titlePrefix} ${patient.name}, aged ${ageLabel} (${patient.gender || '-'}), was examined and treated at our clinic for ${diagnosis}. ${pronounSub} is advised medical leave and rest ${datePhrase} for proper recovery.\n\n${pronounSub} is expected to resume ${pronounObj} normal duties/studies from ${resumeFmt}.`;
+                        break;
+                    case 'Medical Fitness Certificate':
+                        text = `This is to certify that I have carefully examined ${titlePrefix} ${patient.name}, aged ${ageLabel} (${patient.gender || '-'}), who was previously under clinical care for ${diagnosis} (${dateMode === 'SINGLE' ? 'dated ' + fromFmt : 'from ' + fromFmt + ' to ' + toFmt}).\n\nOn clinical examination, ${pronounSub.toLowerCase()} is found to have recovered satisfactorily and is medically FIT to resume ${pronounObj} regular duties/studies with effect from ${resumeISO ? this.formatISODateIndian(resumeISO) : this.formatISODateIndian(document.getElementById('cert-issue-date')?.value || fromISO)}.`;
+                        break;
+                    case 'Medical Unfit Certificate':
+                        text = `This is to certify that ${titlePrefix} ${patient.name}, aged ${ageLabel} (${patient.gender || '-'}), has been examined by me and found to be suffering from ${diagnosis}.\n\nIn view of ${pronounObj} present clinical condition, ${pronounSub.toLowerCase()} is declared medically UNFIT to attend ${pronounObj} duties/work/studies ${datePhrase}, and is advised complete rest and ongoing medical supervision.`;
+                        break;
+                    case 'Sickness & Fitness Certificate':
+                        text = `This is to certify that ${titlePrefix} ${patient.name}, aged ${ageLabel} (${patient.gender || '-'}), was suffering from ${diagnosis} and remained under my medical treatment and advised absence from duty ${datePhrase}.\n\n${pronounSub} has now recovered from the illness and is medically FIT to rejoin ${pronounObj} normal duties/studies from ${resumeFmt}.`;
+                        break;
+                    case 'OPD Attendance Certificate':
+                        text = `This is to certify that ${titlePrefix} ${patient.name}, aged ${ageLabel} (${patient.gender || '-'}), attended the Outpatient Department (OPD) of our clinic ${datePhrase} for medical consultation, clinical evaluation, and treatment of ${diagnosis}.`;
+                        break;
+                    case 'Rest & Recovery Advice Certificate':
+                        text = `This is to certify that ${titlePrefix} ${patient.name}, aged ${ageLabel} (${patient.gender || '-'}), was clinically evaluated at our clinic for ${diagnosis}.\n\nFor complete clinical recovery, ${pronounSub.toLowerCase()} is strictly advised bed rest and avoidance of physical exertion ${datePhrase}.`;
+                        break;
+                    default:
+                        text = `This is to certify that ${titlePrefix} ${patient.name}, aged ${ageLabel} (${patient.gender || '-'}), was examined and treated at our clinic ${datePhrase} for ${diagnosis}.`;
+                        break;
+                }
+
+                if (forceOverwrite || !bodyEl.value.trim()) {
+                    bodyEl.value = text;
+                }
+                this.updateCertLivePreview();
+            }
+
+            static collectCertificateFormData() {
+                const db = SystemStorage.read();
+                const patientId = document.getElementById('cert-patient-id')?.value || '';
+                const patient = (db.patients || []).find(p => p.id === patientId) || null;
+                const certType = document.getElementById('cert-type')?.value || 'Medical Leave Certificate';
+                const customTitle = (document.getElementById('cert-custom-title')?.value || '').trim();
+                const heading = certType === 'Custom Medical Certificate' && customTitle ? customTitle : certType;
+                const dateMode = document.getElementById('cert-date-mode')?.value || 'RANGE';
+                const fromDate = document.getElementById('cert-from-date')?.value || this.getTodayISO();
+                const toDate = dateMode === 'SINGLE' ? fromDate : (document.getElementById('cert-to-date')?.value || fromDate);
+                const issueDate = document.getElementById('cert-issue-date')?.value || this.getTodayISO();
+                const resumeDate = document.getElementById('cert-resume-date')?.value || '';
+
+                return {
+                    id: document.getElementById('cert-edit-id')?.value || '',
+                    ref: document.getElementById('cert-ref-num')?.value || UI.generateUniqueRef('CERT-'),
+                    patientId: patientId,
+                    patientName: patient ? patient.name : 'Select Patient',
+                    patientAge: patient ? `${patient.ageVal || ''} ${patient.ageUnit || ''}`.trim() : '--',
+                    patientGender: patient ? (patient.gender || '--') : '--',
+                    patientMobile: patient ? (patient.mobile || '--') : '--',
+                    patientAddress: patient ? (patient.address || 'Not recorded') : 'Not recorded',
+                    certType: certType,
+                    heading: heading,
+                    dateMode: dateMode,
+                    fromDate: fromDate,
+                    toDate: toDate,
+                    totalDays: dateMode === 'SINGLE' ? 1 : this.calculateInclusiveDays(fromDate, toDate),
+                    issueDate: issueDate,
+                    resumeDate: resumeDate,
+                    diagnosis: (document.getElementById('cert-diagnosis')?.value || '').trim(),
+                    body: (document.getElementById('cert-body')?.value || '').trim(),
+                    remarks: (document.getElementById('cert-remarks')?.value || '').trim()
+                };
+            }
+
+            static buildMedicalCertificateHTML(certData, useEsign = false) {
+                const db = SystemStorage.read();
+                const clinic = db.clinicProfile || {};
+                const docDegree = clinic.degree ? ` (${clinic.degree})` : '';
+                const docName = clinic.doctor ? clinic.doctor + docDegree : 'Doctor Name';
+                const issueFmt = this.formatISODateIndian(certData.issueDate);
+                const periodDisplay = certData.dateMode === 'SINGLE'
+                    ? `${this.formatISODateIndian(certData.fromDate)} (1 Day)`
+                    : `${this.formatISODateIndian(certData.fromDate)} to ${this.formatISODateIndian(certData.toDate)} (${certData.totalDays || 1} ${(certData.totalDays || 1) === 1 ? 'Day' : 'Days'})`;
+
+                const safeBody = (certData.body || 'Select a patient and date / date range to auto-generate the medical certificate text.').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const safeRemarks = (certData.remarks || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+                const stampInner = (useEsign && clinic.estampBase64)
+                    ? `<img src="${clinic.estampBase64}" style="height:82px;max-width:160px;object-fit:contain;margin:0 auto;display:block;opacity:0.9;" />`
+                    : `<div style="height:82px;width:155px;border:1.5px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 auto;">Clinic Stamp</div>`;
+
+                const signInner = (useEsign && clinic.esignBase64)
+                    ? `<img src="${clinic.esignBase64}" style="height:72px;max-width:190px;object-fit:contain;margin:0 auto 6px auto;display:block;" />`
+                    : `<div style="height:78px;width:200px;margin:0 auto 4px auto;display:flex;align-items:flex-end;justify-content:center;color:#cbd5e1;font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding-bottom:6px;">(Physical Signature)</div>`;
+
+                return `
+                    <div id="medical-certificate-sheet" style="font-family:'Arial',sans-serif;background:#ffffff;color:#0f172a;width:100%;box-sizing:border-box;">
+                        <div style="border:2px solid #1d4ed8;border-radius:14px;overflow:hidden;box-sizing:border-box;width:100%;display:flex;flex-direction:column;min-height:920px;justify-content:space-between;">
+                            <div>
+                                <!-- Clinic Header -->
+                                <div style="padding:20px 24px;border-bottom:3px solid #1d4ed8;text-align:center;background:#eff6ff;">
+                                    <div style="font-size:26px;font-weight:800;letter-spacing:.4px;color:#1d4ed8;text-transform:uppercase;">${clinic.name || 'Clinic Name'}</div>
+                                    <div style="font-size:13px;color:#334155;margin-top:5px;">${clinic.address || 'Clinic Address'}</div>
+                                    <div style="font-size:12.5px;color:#334155;margin-top:4px;font-weight:600;">Consultant: ${docName} | Reg. No.: ${clinic.regno || 'Not set'} | Contact: ${clinic.mobile || 'Not set'}</div>
+                                </div>
+
+                                <!-- Certificate Reference & Heading -->
+                                <div style="padding:18px 26px 8px;">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#475569;margin-bottom:16px;">
+                                        <div><b>Certificate No.:</b> ${certData.ref || '--'}</div>
+                                        <div><b>Date of Issue:</b> ${issueFmt}</div>
+                                    </div>
+
+                                    <div style="text-align:center;margin-bottom:20px;">
+                                        <span style="display:inline-block;font-size:18px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.08em;border-bottom:2.5px solid #1d4ed8;padding:0 14px 6px;">${certData.heading || 'MEDICAL CERTIFICATE'}</span>
+                                        <div style="font-size:11px;font-weight:700;color:#64748b;letter-spacing:.12em;text-transform:uppercase;margin-top:6px;">To Whomsoever It May Concern</div>
+                                    </div>
+
+                                    <!-- Patient Details Grid -->
+                                    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 16px;display:grid;grid-template-columns:1.4fr 1fr;gap:8px 18px;font-size:13px;margin-bottom:20px;">
+                                        <div><b>Patient Name:</b> ${certData.patientName}</div>
+                                        <div><b>Reg. Code:</b> ${certData.patientId || '--'}</div>
+                                        <div><b>Age / Sex:</b> ${certData.patientAge} / ${certData.patientGender}</div>
+                                        <div><b>Contact:</b> ${certData.patientMobile}</div>
+                                        <div><b>Period / Date:</b> ${periodDisplay}</div>
+                                        <div><b>Diagnosis:</b> ${certData.diagnosis || 'As clinically evaluated'}</div>
+                                        <div style="grid-column:1 / -1;"><b>Address:</b> ${certData.patientAddress}</div>
+                                    </div>
+
+                                    <!-- Certificate Body -->
+                                    <div style="font-size:15px;line-height:1.95;color:#1e293b;text-align:justify;white-space:pre-wrap;padding:6px 4px;min-height:210px;">${safeBody}</div>
+
+                                    ${safeRemarks ? `
+                                        <div style="margin-top:16px;padding:10px 14px;background:#f8fafc;border-left:3.5px solid #1d4ed8;border-radius:6px;font-size:13px;color:#334155;">
+                                            <b>Remarks / Advice:</b> ${safeRemarks}
+                                        </div>
+                                    ` : ''}
+
+                                    ${certData.resumeDate ? `
+                                        <div style="margin-top:14px;font-size:13px;color:#0f172a;">
+                                            <b>Advised Resume Duty / Fit From:</b> ${this.formatISODateIndian(certData.resumeDate)}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Bottom Physical Stamp & Signature Area + Medico-Legal Disclaimer -->
+                            <div style="padding:18px 26px 16px;">
+                                <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:36px;padding-bottom:18px;">
+                                    <div style="width:210px;text-align:center;">
+                                        ${stampInner}
+                                        <div style="border-top:1px solid #334155;padding-top:7px;margin-top:8px;font-size:12px;font-weight:700;color:#0f172a;">Official Clinic Stamp</div>
+                                        <div style="font-size:11px;color:#64748b;">Place for Physical Stamp</div>
+                                    </div>
+
+                                    <div style="width:230px;text-align:center;">
+                                        ${signInner}
+                                        <div style="border-top:1px solid #334155;padding-top:7px;font-size:13px;font-weight:700;color:#0f172a;">${docName}</div>
+                                        <div style="font-size:11px;color:#64748b;">Signature of Medical Practitioner</div>
+                                        <div style="font-size:11px;color:#64748b;margin-top:2px;">Reg. No.: ${clinic.regno || '________'}</div>
+                                    </div>
+                                </div>
+
+                                <div style="border-top:1.5px solid #cbd5e1;padding-top:10px;text-align:center;font-size:12px;font-weight:800;color:#dc2626;letter-spacing:.03em;text-transform:uppercase;">
+                                    Note: This certificate is not for medico-legal purpose.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            static updateCertLivePreview() {
+                const preview = document.getElementById('cert-live-preview');
+                if (!preview) return;
+                const certData = this.collectCertificateFormData();
+                preview.innerHTML = this.buildMedicalCertificateHTML(certData, false);
+            }
+
+            static saveCertificateRecord(showAlert = true) {
+                const certData = this.collectCertificateFormData();
+                if (!certData.patientId) {
+                    alert("Please select a patient before generating or saving a medical certificate.");
+                    return null;
+                }
+                if (!certData.fromDate) {
+                    alert("Please select a valid date.");
+                    return null;
+                }
+                if (!certData.body) {
+                    this.autoPopulateCertificateContent(true);
+                    certData.body = (document.getElementById('cert-body')?.value || '').trim();
+                }
+
+                const db = SystemStorage.read();
+                if (!Array.isArray(db.certificates)) db.certificates = [];
+                const ts = this.getTimestampData();
+
+                const record = {
+                    ...certData,
+                    id: certData.id || UI.generateUniqueRef('MC-'),
+                    savedDate: ts.date,
+                    savedTime: ts.time,
+                    timestamp: ts.timestamp
+                };
+
+                const existingIdx = db.certificates.findIndex(c => c.id === record.id || c.ref === record.ref);
+                if (existingIdx !== -1) {
+                    db.certificates[existingIdx] = record;
+                } else {
+                    db.certificates.push(record);
+                }
+
+                document.getElementById('cert-edit-id').value = record.id;
+                SystemStorage.write(db);
+                if (showAlert) {
+                    alert(`Medical Certificate saved successfully (${record.ref}).`);
+                }
+                return record;
+            }
+
+            static askCertEsignUsage() {
+                const db = SystemStorage.read();
+                const clinic = db.clinicProfile || {};
+                if ((clinic.esignBase64 || clinic.estampBase64) && clinic.esignPin) {
+                    const pin = prompt("Enter Security Passcode to attach digital E-Sign & E-Stamp (Leave blank to keep blank physical Stamp & Signature space):");
+                    if (pin !== null && pin !== "") {
+                        if (pin === clinic.esignPin) return true;
+                        alert("Incorrect Passcode! Proceeding with blank physical Stamp & Signature space.");
+                    }
+                }
+                return false;
+            }
+
+            static saveAndPrintCertificate() {
+                const record = this.saveCertificateRecord(false);
+                if (!record) return;
+                const useEsign = this.askCertEsignUsage();
+                const html = this.buildMedicalCertificateHTML(record, useEsign);
+                const printArea = document.getElementById('print-area');
+                printArea.innerHTML = html;
+                window.print();
+            }
+
+            static saveAndExportCertificatePDF() {
+                const record = this.saveCertificateRecord(false);
+                if (!record) return;
+                this.exportCertificateRecordPDF(record);
+            }
+
+            static exportCertificateRecordPDF(record) {
+                const useEsign = this.askCertEsignUsage();
+                const html = this.buildMedicalCertificateHTML(record, useEsign);
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = html;
+                const node = wrapper.firstElementChild;
+                document.body.appendChild(node);
+
+                const safeName = (record.patientName || 'Patient').replace(/\s+/g, '_');
+                const safeType = (record.heading || 'Medical_Certificate').replace(/[^a-zA-Z0-9]+/g, '_');
+                const opt = {
+                    margin: 0.3,
+                    filename: `${safeName}_${safeType}_${record.ref}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+                };
+                html2pdf().set(opt).from(node).save().then(() => node.remove()).catch(() => node.remove());
+            }
+
+            static renderCertificatesHistory() {
+                const db = SystemStorage.read();
+                const tbody = document.getElementById('cert-history-body');
+                if (!tbody) return;
+
+                const searchTerm = (document.getElementById('cert-history-search')?.value || '').trim().toLowerCase();
+                let certs = [...(db.certificates || [])].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                if (searchTerm) {
+                    certs = certs.filter(c =>
+                        (c.patientName || '').toLowerCase().includes(searchTerm) ||
+                        (c.heading || c.certType || '').toLowerCase().includes(searchTerm) ||
+                        (c.ref || '').toLowerCase().includes(searchTerm) ||
+                        (c.diagnosis || '').toLowerCase().includes(searchTerm)
+                    );
+                }
+
+                if (certs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500 text-xs italic font-medium">No medical certificates issued yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = certs.map(c => {
+                    const periodStr = c.dateMode === 'SINGLE'
+                        ? this.formatISODateIndian(c.fromDate)
+                        : `${this.formatISODateIndian(c.fromDate)} - ${this.formatISODateIndian(c.toDate)} (${c.totalDays || 1}d)`;
+                    return `
+                    <tr class="border-b border-slate-800 hover:bg-slate-800/40 font-medium text-xs">
+                        <td class="p-3 text-slate-400 whitespace-nowrap">${this.formatISODateIndian(c.issueDate)}</td>
+                        <td class="p-3 font-mono font-bold text-slate-300">${c.ref}</td>
+                        <td class="p-3 font-bold text-blue-400">${c.patientName}</td>
+                        <td class="p-3 text-slate-200 font-semibold">${c.heading || c.certType}</td>
+                        <td class="p-3 text-slate-300 whitespace-nowrap">${periodStr}</td>
+                        <td class="p-3 text-slate-400 max-w-[180px] truncate" title="${c.diagnosis || ''}">${c.diagnosis || '--'}</td>
+                        <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                            <button onclick="UI.printSavedCertificate('${c.id}')" title="Print Certificate" class="px-2 py-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-400 font-bold text-xs rounded cursor-pointer"><i class="ri-printer-line"></i></button>
+                            <button onclick="UI.exportSavedCertificatePDF('${c.id}')" title="Download PDF" class="px-2 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-bold text-xs rounded cursor-pointer"><i class="ri-file-pdf-2-line"></i></button>
+                            <button onclick="UI.editCertificateRecord('${c.id}')" title="Edit Certificate" class="px-2 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 font-bold text-xs rounded cursor-pointer"><i class="ri-pencil-line"></i></button>
+                            <button onclick="UI.deleteCertificateRecord('${c.id}')" title="Delete Certificate" class="px-2 py-1.5 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold text-xs rounded cursor-pointer"><i class="ri-delete-bin-6-line"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            static printSavedCertificate(certId) {
+                const db = SystemStorage.read();
+                const record = (db.certificates || []).find(c => c.id === certId);
+                if (!record) return;
+                const useEsign = this.askCertEsignUsage();
+                const printArea = document.getElementById('print-area');
+                printArea.innerHTML = this.buildMedicalCertificateHTML(record, useEsign);
+                window.print();
+            }
+
+            static exportSavedCertificatePDF(certId) {
+                const db = SystemStorage.read();
+                const record = (db.certificates || []).find(c => c.id === certId);
+                if (!record) return;
+                this.exportCertificateRecordPDF(record);
+            }
+
+            static editCertificateRecord(certId) {
+                const db = SystemStorage.read();
+                const record = (db.certificates || []).find(c => c.id === certId);
+                if (!record) return;
+
+                document.getElementById('cert-patient-search').value = '';
+                this.syncCertificateDropdowns(db);
+
+                document.getElementById('cert-edit-id').value = record.id;
+                document.getElementById('cert-ref-num').value = record.ref;
+                document.getElementById('cert-patient-id').value = record.patientId || '';
+                document.getElementById('cert-type').value = record.certType || 'Medical Leave Certificate';
+                document.getElementById('cert-custom-title').value = record.certType === 'Custom Medical Certificate' ? (record.heading || '') : '';
+                document.getElementById('cert-date-mode').value = record.dateMode || 'RANGE';
+                document.getElementById('cert-from-date').value = record.fromDate || this.getTodayISO();
+                document.getElementById('cert-to-date').value = record.toDate || record.fromDate || this.getTodayISO();
+                document.getElementById('cert-issue-date').value = record.issueDate || this.getTodayISO();
+                document.getElementById('cert-resume-date').value = record.resumeDate || '';
+                document.getElementById('cert-diagnosis').value = record.diagnosis || '';
+                document.getElementById('cert-body').value = record.body || '';
+                document.getElementById('cert-remarks').value = record.remarks || '';
+
+                const customBox = document.getElementById('cert-custom-title-container');
+                if (customBox) {
+                    customBox.classList.toggle('hidden', record.certType !== 'Custom Medical Certificate');
+                }
+                this.handleCertDateModeChange(false);
+
+                document.getElementById('cert-edit-badge')?.classList.remove('hidden');
+                document.getElementById('cert-cancel-edit-btn')?.classList.remove('hidden');
+                this.updateCertLivePreview();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            static deleteCertificateRecord(certId) {
+                if (!confirm("Are you sure you want to delete this medical certificate from the registry?")) return;
+                const db = SystemStorage.read();
+                db.certificates = (db.certificates || []).filter(c => c.id !== certId);
+                if (document.getElementById('cert-edit-id')?.value === certId) {
+                    this.resetCertificateForm();
+                }
+                SystemStorage.write(db);
+                alert("Medical certificate deleted successfully.");
+            }
+
+            static resetCertificateForm() {
+                const todayISO = this.getTodayISO();
+                document.getElementById('cert-edit-id').value = '';
+                document.getElementById('cert-ref-num').value = UI.generateUniqueRef('CERT-');
+                document.getElementById('cert-patient-search').value = '';
+                this.syncCertificateDropdowns(SystemStorage.read());
+                document.getElementById('cert-patient-id').value = '';
+                document.getElementById('cert-type').value = 'Medical Leave Certificate';
+                document.getElementById('cert-custom-title').value = '';
+                document.getElementById('cert-custom-title-container')?.classList.add('hidden');
+                document.getElementById('cert-date-mode').value = 'RANGE';
+                document.getElementById('cert-from-date').value = todayISO;
+                document.getElementById('cert-to-date').value = todayISO;
+                document.getElementById('cert-issue-date').value = todayISO;
+                document.getElementById('cert-resume-date').value = '';
+                document.getElementById('cert-diagnosis').value = '';
+                document.getElementById('cert-body').value = '';
+                document.getElementById('cert-remarks').value = '';
+                document.getElementById('cert-matched-visits-badge')?.classList.add('hidden');
+                document.getElementById('cert-edit-badge')?.classList.add('hidden');
+                document.getElementById('cert-cancel-edit-btn')?.classList.add('hidden');
+
+                this.handleCertDateModeChange(false);
+                this.updateCertLivePreview();
             }
         }
 
