@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPilot - Advanced Clinic Management Cloud</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#e8f3f9',
+                            DEFAULT: '#16658a',
+                            dark: '#0f4863',
+                        }
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'zoom-in': 'zoomIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        zoomIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image: radial-gradient(#16658a 0.5px, #ffffff 0.5px);
+            background-size: 10px 10px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased bg-white selection:bg-brand selection:text-white relative">
+
+    <!-- Top Contact Bar -->
+    <div class="bg-brand-dark text-white text-[11px] sm:text-xs font-medium py-2 px-4 border-b border-brand z-50 relative">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+                <a href="mailto:info.medipilot@gmail.com" class="hover:text-brand-light transition flex items-center gap-1.5"><i class="fa-solid fa-envelope"></i> info.medipilot@gmail.com</a>
+                <a href="https://www.medipilot.in" target="_blank" class="hover:text-brand-light transition flex items-center gap-1.5 hidden sm:flex"><i class="fa-solid fa-globe"></i> www.medipilot.in</a>
+                <a href="https://instagram.com/medipilot.in" target="_blank" class="hover:text-brand-light transition flex items-center gap-1.5"><i class="fa-brands fa-instagram text-sm"></i> @medipilot.in</a>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1 sm:mt-0">
+                <span class="text-brand-light">Sales & Support:</span>
+                <a href="tel:+919924977505" class="font-bold tracking-wide hover:text-brand-light transition"><i class="fa-solid fa-phone mr-1"></i> +91 99249-77505</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 transition-all duration-300 shadow-sm" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-3 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <img src="88553.png" alt="MediPilot Logo" class="h-12 w-auto object-contain">
+                    <span class="font-black text-2xl tracking-tight text-slate-900">Medi<span class="text-brand">Pilot</span></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center space-x-3 xl:space-x-6">
+                    <a href="#features" class="text-xs xl:text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Features</a>
+                    <a href="#inventory" class="text-xs xl:text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Pharmacy & OTC</a>
+                    <a href="#security" class="text-xs xl:text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Cloud Security</a>
+                    
+                    <!-- Added Buy Subscription Button -->
+                    <a href="#pricing" class="bg-white border-2 border-brand text-brand hover:bg-brand hover:text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-sm active:scale-95 inline-block whitespace-nowrap cursor-pointer">Buy Subscription</a>
+
+                    <!-- Download Button (Same Style as Doctor's Login) -->
+                    <button onclick="openModal('download')" class="bg-brand hover:bg-brand-dark text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
+
+                    <!-- Doctor's Login Link Highlighted as Button -->
+                    <button onclick="openModal('login')" class="bg-brand hover:bg-brand-dark text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block whitespace-nowrap cursor-pointer">Doctor's Login</button>
+                    
+                    <button onclick="openModal('demo')" class="bg-brand hover:bg-brand-dark text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block whitespace-nowrap cursor-pointer">
+                        Book Free Demo
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-brand text-2xl focus:outline-none cursor-pointer">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#features" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Features</a>
+                <a href="#inventory" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Pharmacy & OTC</a>
+                <a href="#security" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Cloud Security</a>
+                
+                <a href="#pricing" class="block w-full mt-4 text-center bg-white border-2 border-brand text-brand px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer">Buy Subscription</a>
+
+                <button onclick="openModal('download')" class="block w-full mt-4 text-center bg-brand text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer"><i class="fa-solid fa-download mr-1.5"></i>Download</button>
+
+                <button onclick="openModal('login')" class="block w-full mt-4 text-center bg-brand text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer">Doctor's Login</button>
+                
+                <button onclick="openModal('demo')" class="block w-full mt-4 text-center bg-brand text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer">Book Free Demo</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-24 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
+        <div class="absolute inset-0 hero-pattern z-0"></div>
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-brand-light blur-3xl opacity-50 z-0"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto opacity-0 animate-fade-in-up">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-light text-brand font-bold text-xs uppercase tracking-wide mb-6">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> 100% Cloud-Based System
+                </div>
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 tracking-tight leading-tight mb-8">
+                    Smart Operations for <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-brand-dark">Modern Medical Clinics</span>
+                </h1>
+                <p class="text-lg md:text-xl text-slate-600 mb-10 font-medium max-w-2xl mx-auto leading-relaxed">
+                    Replace outdated paperwork with a unified cloud platform. Manage patient registries, dynamic UPI billing, OTC pharmacy sales, and live inventory—all from a single dashboard.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                    <button onclick="openModal('trial')" class="w-full sm:w-auto px-8 py-4 bg-brand hover:bg-brand-dark text-white rounded-xl font-bold text-lg transition-all shadow-xl shadow-brand/20 active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rocket"></i> Start Your Clinic's Trial
+                    </button>
+                    <button onclick="handleSalesCall()" class="w-full sm:w-auto px-8 py-4 bg-white border-2 border-slate-200 hover:border-brand text-slate-700 hover:text-brand rounded-xl font-bold text-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-headset"></i> Speak with Sales
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Matrix -->
+    <section id="features" class="py-24 bg-slate-50 border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 mb-4">Everything a GP Needs. Zero Clutter.</h2>
+                <p class="text-slate-500 font-medium max-w-2xl mx-auto">Built strictly for clinic workflows, MediPilot automates the heavy lifting so you can focus on patient care.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 hover:shadow-xl hover:border-brand/30 transition-all group">
+                    <div class="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center text-brand text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-file-prescription"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Smart E-Prescriptions</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Generate A4-optimized prescriptions instantly. Features built-in dosage matrices, clinical notes, and secure E-Sign & E-Stamp locks via PIN authorization.
+                    </p>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 hover:shadow-xl hover:border-brand/30 transition-all group">
+                    <div class="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center text-brand text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Dynamic UPI Billing</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Eliminate payment friction. Generate instant, amount-specific UPI QR codes on the client side for seamless cash, credit, and digital collections.
+                    </p>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 hover:shadow-xl hover:border-brand/30 transition-all group">
+                    <div class="w-14 h-14 bg-brand-light rounded-2xl flex items-center justify-center text-brand text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-user-md"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Patient Chronology</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Maintain a complete historical audit of patient visits. Track vital constants (BP, Pulse, SpO2, RBS), Chief Complaints, and administered stat treatments over time.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deep Dive: Inventory & Finance -->
+    <section id="inventory" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="w-full lg:w-1/2 space-y-8">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px] uppercase tracking-wider mb-4 border border-emerald-100">
+                            <i class="fa-solid fa-boxes-packing"></i> Stock Management Module
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-black text-slate-900 mb-4 leading-tight">Total Control Over Pharmacy & Operations</h2>
+                        <p class="text-slate-600 font-medium">MediPilot doesn't just track patients; it tracks your bottom line. Our system automatically deducts stock when you write prescriptions or complete OTC sales.</p>
+                    </div>
+
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 w-8 h-8 rounded-full bg-brand-light text-brand flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-check text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Automated Stock Deductions</h4>
+                                <p class="text-sm text-slate-500 mt-1">Prescribe a vial or tablet, and the system adjusts your total inventory instantly.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 w-8 h-8 rounded-full bg-brand-light text-brand flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Low Stock & Expiry Alerts</h4>
+                                <p class="text-sm text-slate-500 mt-1">Dedicated matrices flag medicines running low (≤15 units) or nearing their 6-month expiry window.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 w-8 h-8 rounded-full bg-brand-light text-brand flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-chart-pie text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Live Financial Ledger</h4>
+                                <p class="text-sm text-slate-500 mt-1">Track Gross Inflows, Overhead Drain (rent, payroll, utilities), and Net Retained Cash Profit in real-time.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="w-full lg:w-1/2 bg-slate-50 rounded-3xl p-8 border border-slate-200 shadow-2xl relative">
+                    <div class="absolute top-4 left-4 flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-rose-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-amber-400"></div>
+                        <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+                    </div>
+                    <div class="mt-8 space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Valuation Base (PTR)</p>
+                                <p class="text-xl font-black text-slate-800 mt-1">₹45,200.00</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-sm">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Low Stock Alerts</p>
+                                <p class="text-xl font-black text-rose-600 mt-1">12 Items</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div class="bg-slate-50 p-3 text-xs font-bold text-slate-500 uppercase border-b border-slate-100 flex justify-between">
+                                <span>Recent OTC Sale</span>
+                                <span>Status</span>
+                            </div>
+                            <div class="p-3 text-sm font-medium text-slate-700 flex justify-between border-b border-slate-50">
+                                <span>Augmentin 625 Duo (x2)</span>
+                                <span class="text-emerald-600 font-bold">UPI Paid</span>
+                            </div>
+                            <div class="p-3 text-sm font-medium text-slate-700 flex justify-between">
+                                <span>Paracetamol 500mg (x5)</span>
+                                <span class="text-brand font-bold">Cash</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cloud Security Section -->
+    <section id="security" class="py-20 bg-brand text-white text-center">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <i class="fa-solid fa-shield-halved text-5xl text-brand-light mb-6"></i>
+            <h2 class="text-3xl md:text-4xl font-black mb-6">Enterprise-Grade Cloud Vault</h2>
+            <p class="text-lg text-brand-light font-medium mb-10 leading-relaxed">
+                Powered by Supabase Cloud Authentication. Your clinic's data is heavily encrypted, synced instantly, and protected against offline data loss. Access your dashboard securely from any device.
+            </p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                <div>
+                    <div class="text-2xl font-black mb-1">100%</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-brand-light">Uptime</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-black mb-1">Zero</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-brand-light">Hardware Needed</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-black mb-1">AES-256</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-brand-light">Encryption</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-black mb-1">Live</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-brand-light">Auto-Backups</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Subscription / Pricing Section -->
+    <section id="pricing" class="py-24 bg-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-light text-brand font-bold text-xs uppercase tracking-wide mb-4">
+                    <i class="fa-solid fa-tags"></i> Transparent Plans
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 mb-4">Simple, Scalable Pricing</h2>
+                <p class="text-slate-500 font-medium max-w-2xl mx-auto">Choose a plan that fits your clinic's needs. Enjoy complete access to all premium features without hidden fees.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- 1 Month Plan -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 hover:shadow-xl hover:border-brand/30 transition-all flex flex-col text-center">
+                    <h3 class="text-xl font-bold text-slate-900">For 1 Month</h3>
+                    <p class="text-sm text-slate-500 mt-2 mb-6">Short-term flexibility</p>
+                    <div class="mb-8">
+                        <span class="text-4xl font-black text-slate-900">Rs.499/-</span>
+                        <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Only</span>
+                    </div>
+                    <button onclick="openModal('buy')" class="mt-auto w-full py-3.5 bg-brand-light hover:bg-brand text-brand hover:text-white rounded-xl font-bold transition-colors shadow-sm cursor-pointer">
+                        Subscribe Now
+                    </button>
+                </div>
+
+                <!-- 3 Month Plan -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 hover:shadow-xl hover:border-brand/30 transition-all flex flex-col text-center">
+                    <h3 class="text-xl font-bold text-slate-900">For 3 Month</h3>
+                    <p class="text-sm text-slate-500 mt-2 mb-6">Quarterly commitment</p>
+                    <div class="mb-8">
+                        <span class="text-4xl font-black text-slate-900">Rs.1399/-</span>
+                        <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Only</span>
+                    </div>
+                    <button onclick="openModal('buy')" class="mt-auto w-full py-3.5 bg-brand-light hover:bg-brand text-brand hover:text-white rounded-xl font-bold transition-colors shadow-sm cursor-pointer">
+                        Subscribe Now
+                    </button>
+                </div>
+
+                <!-- 6 Month Plan -->
+                <div class="bg-brand p-8 rounded-3xl shadow-xl border border-brand-dark transition-all flex flex-col text-center relative transform lg:-translate-y-4">
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-amber-400 text-amber-900 text-[10px] font-black uppercase tracking-wider py-1.5 px-4 rounded-full shadow-md">Most Popular</div>
+                    <h3 class="text-xl font-bold text-white">For 6 Month</h3>
+                    <p class="text-sm text-brand-light mt-2 mb-6">Excellent biannual value</p>
+                    <div class="mb-8">
+                        <span class="text-4xl font-black text-white">Rs.2799/-</span>
+                        <span class="block text-xs font-bold text-brand-light uppercase tracking-widest mt-1">Only</span>
+                    </div>
+                    <button onclick="openModal('buy')" class="mt-auto w-full py-3.5 bg-white hover:bg-slate-100 text-brand rounded-xl font-bold transition-colors shadow-md cursor-pointer">
+                        Subscribe Now
+                    </button>
+                </div>
+
+                <!-- 1 Year Plan -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 hover:shadow-xl hover:border-brand/30 transition-all flex flex-col text-center">
+                    <h3 class="text-xl font-bold text-slate-900">For 1 Year</h3>
+                    <p class="text-sm text-slate-500 mt-2 mb-6">Best long-term savings</p>
+                    <div class="mb-8">
+                        <span class="text-4xl font-black text-slate-900">Rs.5599/-</span>
+                        <span class="block text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Only</span>
+                    </div>
+                    <button onclick="openModal('buy')" class="mt-auto w-full py-3.5 bg-brand-light hover:bg-brand text-brand hover:text-white rounded-xl font-bold transition-colors shadow-sm cursor-pointer">
+                        Subscribe Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / CTA -->
+    <footer class="bg-slate-950 text-white pt-20 pb-10 border-t-4 border-brand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            
+            <!-- Logo Box Container -->
+            <div class="bg-white inline-flex items-center justify-center p-4 rounded-3xl mb-6 shadow-xl">
+                <img src="88553.png" alt="MediPilot Logo" class="h-16 w-auto object-contain">
+            </div>
+            
+            <h2 class="text-3xl font-black mb-4">Ready to upgrade your clinic?</h2>
+            <p class="text-slate-400 font-medium mb-8 max-w-xl mx-auto">Join modern medical professionals using MediPilot to reduce overhead, eliminate paper, and focus entirely on patient health.</p>
+            
+            <button onclick="openModal('install')" class="px-8 py-4 bg-brand hover:bg-brand-light hover:text-brand text-white rounded-xl font-bold text-lg transition-all active:scale-95 mb-10 inline-block cursor-pointer">
+                Request Software Installation
+            </button>
+
+            <div class="mb-16 flex flex-col md:flex-row justify-center items-center gap-6 md:gap-12 text-sm font-semibold text-brand-light bg-slate-900/50 p-6 rounded-2xl max-w-3xl mx-auto border border-slate-800">
+                <a href="tel:+919924977505" class="hover:text-white transition-colors flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-phone"></i></div>
+                    +91 99249-77505
+                </a>
+                <a href="mailto:info.medipilot@gmail.com" class="hover:text-white transition-colors flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-envelope"></i></div>
+                    info.medipilot@gmail.com
+                </a>
+                <a href="https://www.medipilot.in" target="_blank" class="hover:text-white transition-colors flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-globe"></i></div>
+                    www.medipilot.in
+                </a>
+            </div>
+            
+            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500 font-medium">
+                <p>&copy; 2026 MediPilot Software Systems. All rights reserved.</p>
+                <div class="flex items-center gap-5 mt-4 md:mt-0">
+                    <a href="https://www.medipilot.in" target="_blank" class="hover:text-white transition-colors">Visit Website</a>
+                    <a href="mailto:info.medipilot@gmail.com" class="hover:text-white transition-colors">Support</a>
+                    <a href="https://instagram.com/medipilot.in" target="_blank" class="hover:text-white transition-colors text-lg" title="Follow us on Instagram"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Doctor Login Selection Modal (New) -->
+    <div id="login-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden relative z-10 animate-zoom-in border border-slate-200">
+            <div class="bg-brand p-5 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-black text-lg">Select Portal</h3>
+                    <p class="text-brand-light text-xs mt-0.5">Choose which system to log into.</p>
+                </div>
+                <button onclick="closeModal()" class="text-white/80 hover:text-white text-2xl transition-colors cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <a href="https://www.medipilot.in/cms" class="block w-full py-4 px-4 bg-slate-50 hover:bg-brand-light border border-slate-200 hover:border-brand rounded-xl transition-all group cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-brand text-xl shadow-sm group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-laptop-medical"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">CMS Portal</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Clinic Management System</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://www.medipilot.in/cpr" class="block w-full py-4 px-4 bg-slate-50 hover:bg-brand-light border border-slate-200 hover:border-brand rounded-xl transition-all group cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-brand text-xl shadow-sm group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-clipboard-user"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">CPR Portal</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Clinic Patient Register</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Selection Modal (New) -->
+    <div id="download-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden relative z-10 animate-zoom-in border border-slate-200">
+            <div class="bg-brand p-5 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-black text-lg">Download MediPilot</h3>
+                    <p class="text-brand-light text-xs mt-0.5">Choose your platform to download.</p>
+                </div>
+                <button onclick="closeModal()" class="text-white/80 hover:text-white text-2xl transition-colors cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <!-- PUT YOUR ANDROID REDIRECT / DOWNLOAD URL BELOW -->
+                <a href="https://github.com/drmeet-medipilot/codec/releases/download/1.0.7/MediPilot.apk" target="_blank" rel="noopener noreferrer" class="block w-full py-4 px-4 bg-slate-50 hover:bg-brand-light border border-slate-200 hover:border-brand rounded-xl transition-all group cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-brand text-2xl shadow-sm group-hover:scale-110 transition-transform">
+                            <i class="fa-brands fa-android"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">For Android</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Download APK / Mobile App</p>
+                        </div>
+                    </div>
+                </a>
+                <!-- PUT YOUR WINDOWS REDIRECT / DOWNLOAD URL BELOW -->
+                <a href="https://github.com/drmeet-medipilot/codec/releases/download/1.0.7/MediPilot-Setup.exe" target="_blank" rel="noopener noreferrer" class="block w-full py-4 px-4 bg-slate-50 hover:bg-brand-light border border-slate-200 hover:border-brand rounded-xl transition-all group cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-brand text-2xl shadow-sm group-hover:scale-110 transition-transform">
+                            <i class="fa-brands fa-windows"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">For Windows</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Download Desktop Setup (.exe)</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lead Capture Modal (Popup) -->
+    <div id="lead-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden relative z-10 animate-zoom-in border border-slate-200">
+            <div class="bg-brand p-5 text-white flex justify-between items-center">
+                <div>
+                    <h3 id="modal-title" class="font-black text-lg">Request</h3>
+                    <p id="modal-desc" class="text-brand-light text-xs mt-0.5">Please fill out the form below.</p>
+                </div>
+                <button onclick="closeModal()" class="text-white/80 hover:text-white text-2xl transition-colors cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <form id="contact-form" onsubmit="submitForm(event)">
+                    <input type="hidden" id="request-type" value="General">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Doctor / Clinic Name *</label>
+                            <input type="text" id="lead-doc-name" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all text-sm font-semibold text-slate-800" placeholder="e.g. Astha Clinic">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Mobile Number *</label>
+                            <input type="tel" id="lead-mobile" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all text-sm font-semibold text-slate-800" placeholder="+91 00000-00000">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Email Address</label>
+                            <input type="email" id="lead-email" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all text-sm font-semibold text-slate-800" placeholder="your@email.com">
+                        </div>
+                        <div class="pt-2">
+                            <button type="submit" id="submit-btn" class="w-full py-3.5 bg-brand hover:bg-brand-dark text-white font-bold rounded-xl shadow-lg shadow-brand/20 transition-all active:scale-[0.98] cursor-pointer">Submit Request</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="pt-4 mt-4 border-t border-slate-100 text-center">
+                    <p class="text-xs text-slate-500 font-medium mb-2">Or connect with us directly:</p>
+                    <a href="tel:+919924977505" class="inline-flex items-center gap-2 text-sm font-bold text-brand hover:text-brand-dark"><i class="fa-solid fa-phone"></i> +91 99249-77505</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Supabase Client Initialization
+        const SUPABASE_URL = 'https://mhquthxfsjnakymtaizp.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_S_GEAd5Y35gqI0Dgz0XNEQ_VNKimiUY';
+        
+        let supabaseClient;
+        try {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        } catch(e) {
+            console.error("Supabase failed to load. Did you replace the URL and Key?", e);
+        }
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on link click
+        document.querySelectorAll('#mobile-menu a, #mobile-menu button').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // Open Modal Function (Updated to handle login & download modals)
+        function openModal(type) {
+            // Direct system login modal trigger
+            if (type === 'login') {
+                document.getElementById('login-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Direct download modal trigger
+            if (type === 'download') {
+                document.getElementById('download-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Lead generation modal trigger
+            const modal = document.getElementById('lead-modal');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const reqType = document.getElementById('request-type');
+
+            if (type === 'demo') {
+                title.innerText = "Request MediPilot Demo";
+                desc.innerText = "Fill out this form and our sales team will schedule a demo.";
+                reqType.value = "Demo Request";
+            } else if (type === 'trial') {
+                title.innerText = "Request for Trial";
+                desc.innerText = "Start your clinic's trial today. Enter your details below.";
+                reqType.value = "Trial Request";
+            } else if (type === 'install') {
+                title.innerText = "Request for MediPilot Installation";
+                desc.innerText = "Ready to upgrade? Fill out your details for installation.";
+                reqType.value = "Installation Request";
+            } else if (type === 'buy') {
+                title.innerText = "Buy Subscription";
+                desc.innerText = "Enter your details and our team will get in touch to activate your plan.";
+                reqType.value = "Subscription Purchase";
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // Close Modal (Updated to close all modal types)
+        function closeModal() {
+            document.getElementById('lead-modal').classList.add('hidden');
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('download-modal').classList.add('hidden');
+        }
+
+        // Sales Call Logic
+        function handleSalesCall() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
+            if (isMobile) {
+                window.location.href = "tel:+919924977505";
+            } else {
+                alert("Direct call facility is not available on laptop/desktop devices. Please dial +91 99249-77505 from your mobile phone.");
+            }
+        }
+
+        // CRASH-PROOF Submit Form Logic
+        async function submitForm(event) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.innerText = "Submitting...";
+            submitBtn.disabled = true;
+
+            try {
+                const reqType = document.getElementById('request-type').value;
+                const docName = document.getElementById('lead-doc-name').value.trim();
+                const mobile = document.getElementById('lead-mobile').value.trim();
+                const email = document.getElementById('lead-email').value.trim();
+
+                if (!supabaseClient) {
+                    throw new Error("Supabase is not connected. Check your URL and Anon Key.");
+                }
+
+                const { data, error } = await supabaseClient
+                    .from('leads')
+                    .insert([
+                        { 
+                            doctor_name: docName, 
+                            mobile: mobile, 
+                            email: email, 
+                            request_type: reqType 
+                        }
+                    ]);
+
+                if (error) {
+                    console.error("Supabase Error:", error);
+                    alert("Database Error: " + error.message);
+                } else {
+                    alert(`Thank you! Your ${reqType} has been submitted successfully.`);
+                    closeModal();
+                    event.target.reset();
+                }
+
+            } catch (err) {
+                console.error("Script Error:", err);
+                alert("An unexpected error occurred: " + err.message + "\n\nPlease check the console for details.");
+            } finally {
+                submitBtn.innerText = "Submit Request";
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
