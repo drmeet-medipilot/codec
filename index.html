@@ -88,24 +88,29 @@
                 </div>
                 
                 <!-- Desktop Menu -->
-                <div class="hidden md:flex items-center space-x-6 lg:space-x-8">
-                    <a href="#features" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">Features</a>
-                    <a href="#inventory" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">Pharmacy & OTC</a>
-                    <a href="#security" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">Cloud Security</a>
+                <div class="hidden lg:flex items-center space-x-3 xl:space-x-6">
+                    <a href="#features" class="text-xs xl:text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Features</a>
+                    <a href="#inventory" class="text-xs xl:text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Pharmacy & OTC</a>
+                    <a href="#security" class="text-xs xl:text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Cloud Security</a>
                     
                     <!-- Added Buy Subscription Button -->
-                    <a href="#pricing" class="bg-white border-2 border-brand text-brand hover:bg-brand hover:text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm active:scale-95 inline-block cursor-pointer">Buy Subscription</a>
+                    <a href="#pricing" class="bg-white border-2 border-brand text-brand hover:bg-brand hover:text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-sm active:scale-95 inline-block whitespace-nowrap cursor-pointer">Buy Subscription</a>
+
+                    <!-- Download Button (Same Style as Doctor's Login) -->
+                    <button onclick="openModal('download')" class="bg-brand hover:bg-brand-dark text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+                        <i class="fa-solid fa-download"></i> Download
+                    </button>
 
                     <!-- Doctor's Login Link Highlighted as Button -->
-                    <button onclick="openModal('login')" class="bg-brand hover:bg-brand-dark text-white px-5 lg:px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block cursor-pointer">Doctor's Login</button>
+                    <button onclick="openModal('login')" class="bg-brand hover:bg-brand-dark text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block whitespace-nowrap cursor-pointer">Doctor's Login</button>
                     
-                    <button onclick="openModal('demo')" class="bg-brand hover:bg-brand-dark text-white px-5 lg:px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block cursor-pointer">
+                    <button onclick="openModal('demo')" class="bg-brand hover:bg-brand-dark text-white px-3.5 xl:px-5 py-2.5 rounded-xl font-bold text-xs xl:text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block whitespace-nowrap cursor-pointer">
                         Book Free Demo
                     </button>
                 </div>
 
                 <!-- Mobile Menu Button -->
-                <div class="md:hidden flex items-center">
+                <div class="lg:hidden flex items-center">
                     <button id="mobile-menu-btn" class="text-slate-600 hover:text-brand text-2xl focus:outline-none cursor-pointer">
                         <i class="fa-solid fa-bars"></i>
                     </button>
@@ -114,13 +119,15 @@
         </div>
         
         <!-- Mobile Menu Panel -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl">
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl">
             <div class="px-4 pt-2 pb-6 space-y-2">
                 <a href="#features" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Features</a>
                 <a href="#inventory" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Pharmacy & OTC</a>
                 <a href="#security" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Cloud Security</a>
                 
                 <a href="#pricing" class="block w-full mt-4 text-center bg-white border-2 border-brand text-brand px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer">Buy Subscription</a>
+
+                <button onclick="openModal('download')" class="block w-full mt-4 text-center bg-brand text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer"><i class="fa-solid fa-download mr-1.5"></i>Download</button>
 
                 <button onclick="openModal('login')" class="block w-full mt-4 text-center bg-brand text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer">Doctor's Login</button>
                 
@@ -461,6 +468,49 @@
         </div>
     </div>
 
+    <!-- Download Selection Modal (New) -->
+    <div id="download-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden relative z-10 animate-zoom-in border border-slate-200">
+            <div class="bg-brand p-5 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-black text-lg">Download MediPilot</h3>
+                    <p class="text-brand-light text-xs mt-0.5">Choose your platform to download.</p>
+                </div>
+                <button onclick="closeModal()" class="text-white/80 hover:text-white text-2xl transition-colors cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <!-- PUT YOUR ANDROID REDIRECT / DOWNLOAD URL BELOW -->
+                <a href="https://drive.usercontent.google.com/download?id=1umbaXFJy1bI8Y-lhwmYobkL6gtBbm1Mv&export=download&confirm=t" target="_blank" rel="noopener noreferrer" class="block w-full py-4 px-4 bg-slate-50 hover:bg-brand-light border border-slate-200 hover:border-brand rounded-xl transition-all group cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-brand text-2xl shadow-sm group-hover:scale-110 transition-transform">
+                            <i class="fa-brands fa-android"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">For Android</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Download APK / Mobile App</p>
+                        </div>
+                    </div>
+                </a>
+                <!-- PUT YOUR WINDOWS REDIRECT / DOWNLOAD URL BELOW -->
+                <a href="https://drive.usercontent.google.com/download?id=1W1XMnqk2flGKkJ9FkiACsXdpvEJxxK_9&export=download&confirm=t" target="_blank" rel="noopener noreferrer" class="block w-full py-4 px-4 bg-slate-50 hover:bg-brand-light border border-slate-200 hover:border-brand rounded-xl transition-all group cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-brand text-2xl shadow-sm group-hover:scale-110 transition-transform">
+                            <i class="fa-brands fa-windows"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base">For Windows</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Download Desktop Setup (.exe)</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Lead Capture Modal (Popup) -->
     <div id="lead-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
         <!-- Backdrop -->
@@ -530,11 +580,17 @@
             });
         });
 
-        // Open Modal Function (Updated to handle login modal)
+        // Open Modal Function (Updated to handle login & download modals)
         function openModal(type) {
             // Direct system login modal trigger
             if (type === 'login') {
                 document.getElementById('login-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Direct download modal trigger
+            if (type === 'download') {
+                document.getElementById('download-modal').classList.remove('hidden');
                 return;
             }
 
@@ -565,10 +621,11 @@
             modal.classList.remove('hidden');
         }
 
-        // Close Modal (Updated to close both modal types)
+        // Close Modal (Updated to close all modal types)
         function closeModal() {
             document.getElementById('lead-modal').classList.add('hidden');
             document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('download-modal').classList.add('hidden');
         }
 
         // Sales Call Logic
