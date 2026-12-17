@@ -88,25 +88,26 @@
                 </div>
                 
                 <!-- Desktop Menu -->
-                <div class="hidden md:flex items-center space-x-6 lg:space-x-8">
-                    <a href="#features" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">Features</a>
-                    <a href="#inventory" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">Pharmacy & OTC</a>
-                    <a href="#security" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors">Cloud Security</a>
+                <div class="hidden lg:flex items-center space-x-5 xl:space-x-7">
+                    <a href="#features" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Features</a>
+                    <a href="#inventory" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Pharmacy & OTC</a>
+                    <a href="#security" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap">Cloud Security</a>
+                    <a href="#downloads" class="text-sm font-semibold text-slate-600 hover:text-brand transition-colors whitespace-nowrap flex items-center gap-1.5"><i class="fa-solid fa-download text-xs text-brand"></i> Download</a>
                     
-                    <!-- Added Buy Subscription Button -->
-                    <a href="#pricing" class="bg-white border-2 border-brand text-brand hover:bg-brand hover:text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm active:scale-95 inline-block cursor-pointer">Buy Subscription</a>
+                    <!-- Buy Subscription Button -->
+                    <a href="#pricing" class="bg-white border-2 border-brand text-brand hover:bg-brand hover:text-white px-4 xl:px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm active:scale-95 inline-block cursor-pointer whitespace-nowrap">Buy Subscription</a>
 
                     <!-- Doctor's Login Link Highlighted as Button -->
-                    <button onclick="openModal('login')" class="bg-brand hover:bg-brand-dark text-white px-5 lg:px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block cursor-pointer">Doctor's Login</button>
+                    <button onclick="openModal('login')" class="bg-brand hover:bg-brand-dark text-white px-4 xl:px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block cursor-pointer whitespace-nowrap">Doctor's Login</button>
                     
-                    <button onclick="openModal('demo')" class="bg-brand hover:bg-brand-dark text-white px-5 lg:px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block cursor-pointer">
+                    <button onclick="openModal('demo')" class="bg-brand hover:bg-brand-dark text-white px-4 xl:px-5 py-2.5 rounded-xl font-bold text-sm transition-all shadow-lg shadow-brand/30 hover:shadow-brand/50 active:scale-95 inline-block cursor-pointer whitespace-nowrap">
                         Book Free Demo
                     </button>
                 </div>
 
-                <!-- Mobile Menu Button -->
-                <div class="md:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-brand text-2xl focus:outline-none cursor-pointer">
+                <!-- Mobile & Tablet Menu Button -->
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-brand text-2xl focus:outline-none cursor-pointer" aria-label="Toggle Menu">
                         <i class="fa-solid fa-bars"></i>
                     </button>
                 </div>
@@ -114,11 +115,12 @@
         </div>
         
         <!-- Mobile Menu Panel -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl">
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 absolute w-full shadow-xl">
             <div class="px-4 pt-2 pb-6 space-y-2">
                 <a href="#features" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Features</a>
                 <a href="#inventory" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Pharmacy & OTC</a>
                 <a href="#security" class="block px-3 py-3 rounded-md text-base font-semibold text-slate-700 hover:bg-slate-50 hover:text-brand">Cloud Security</a>
+                <a href="#downloads" class="block px-3 py-3 rounded-md text-base font-semibold text-brand hover:bg-brand-light flex items-center gap-2"><i class="fa-solid fa-download text-sm"></i> Download App</a>
                 
                 <a href="#pricing" class="block w-full mt-4 text-center bg-white border-2 border-brand text-brand px-6 py-3 rounded-xl font-bold transition-all shadow-md cursor-pointer">Buy Subscription</a>
 
@@ -153,6 +155,25 @@
                     <button onclick="handleSalesCall()" class="w-full sm:w-auto px-8 py-4 bg-white border-2 border-slate-200 hover:border-brand text-slate-700 hover:text-brand rounded-xl font-bold text-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-headset"></i> Speak with Sales
                     </button>
+                </div>
+
+                <!-- Hero Quick Direct Downloads (Separate Windows & APK Buttons) -->
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 w-full sm:w-auto sm:mr-1">Direct Download:</span>
+
+                    <!-- HERO WINDOWS BUTTON -->
+                    <a href="https://github.com/drmeet-medipilot/codec/releases/download/1.0.7/MediPilot-Setup.exe"
+                       download="MediPilot-Setup.exe"
+                       class="direct-dl-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border-2 border-brand/20 hover:border-brand hover:bg-brand-light text-brand text-xs font-bold shadow-sm transition-all active:scale-95">
+                        <i class="fa-brands fa-windows text-sm"></i> Windows (.exe)
+                    </a>
+
+                    <!-- HERO ANDROID APK BUTTON -->
+                    <a href="https://github.com/drmeet-medipilot/codec/releases/download/1.0.7/MediPilot.apk"
+                       download="MediPilot.apk"
+                       class="direct-dl-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border-2 border-emerald-600/20 hover:border-emerald-600 hover:bg-emerald-50 text-emerald-700 text-xs font-bold shadow-sm transition-all active:scale-95">
+                        <i class="fa-brands fa-android text-sm"></i> Android APK (.apk)
+                    </a>
                 </div>
             </div>
         </div>
@@ -378,6 +399,70 @@
         </div>
     </section>
 
+    <!-- App Downloads Section (Windows & Android APK Only) -->
+    <section id="downloads" class="py-24 bg-white border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-light text-brand font-bold text-xs uppercase tracking-wide mb-4">
+                    <i class="fa-solid fa-download"></i> Direct Downloads
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black text-slate-900 mb-4">Download MediPilot for Windows &amp; Android</h2>
+                <p class="text-slate-500 font-medium max-w-2xl mx-auto">Install MediPilot directly on your clinic desktop or Android phone for fast one-click access.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+
+                <!-- ===================================================== -->
+                <!-- 1. WINDOWS DOWNLOAD CARD & DIRECT LINK                -->
+                <!-- ===================================================== -->
+                <div id="dl-windows" class="relative bg-slate-50 p-8 rounded-3xl border border-slate-200 hover:shadow-xl hover:border-brand/30 transition-all flex flex-col items-center text-center">
+                    <span class="recommended-badge hidden absolute -top-3 left-1/2 -translate-x-1/2 bg-brand text-white text-[10px] font-black uppercase tracking-wider py-1 px-3 rounded-full shadow-md whitespace-nowrap">Recommended for you</span>
+                    <div class="w-16 h-16 rounded-2xl bg-brand-light text-brand flex items-center justify-center text-3xl mb-5 border border-brand/10">
+                        <i class="fa-brands fa-windows"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900">Windows</h3>
+                    <p class="text-xs font-semibold text-slate-500 mt-1 mb-6">Windows 7 / 10 / 11 (64-bit) &bull; EXE Installer</p>
+                    <a href="https://github.com/drmeet-medipilot/codec/releases/download/1.0.7/MediPilot-Setup.exe"
+                       download="MediPilot-Setup.exe"
+                       class="direct-dl-btn mt-auto w-full py-4 bg-brand hover:bg-brand-dark text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-brand/20 active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i> Download for Windows
+                    </a>
+                    <span class="text-[11px] text-slate-400 font-medium mt-3">Direct setup file (.exe)</span>
+                </div>
+
+                <!-- ===================================================== -->
+                <!-- 2. ANDROID APK DOWNLOAD CARD & DIRECT LINK            -->
+                <!-- ===================================================== -->
+                <div id="dl-android" class="relative bg-slate-50 p-8 rounded-3xl border border-slate-200 hover:shadow-xl hover:border-emerald-600/30 transition-all flex flex-col items-center text-center">
+                    <span class="recommended-badge hidden absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider py-1 px-3 rounded-full shadow-md whitespace-nowrap">Recommended for you</span>
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl mb-5 border border-emerald-100">
+                        <i class="fa-brands fa-android"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900">Android APK</h3>
+                    <p class="text-xs font-semibold text-slate-500 mt-1 mb-6">Android 8.0+ &bull; Mobile App Package</p>
+                    <a href="https://github.com/drmeet-medipilot/codec/releases/download/1.0.7/MediPilot.apk"
+                       download="MediPilot.apk"
+                       class="direct-dl-btn mt-auto w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-600/20 active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i> Download APK
+                    </a>
+                    <span class="text-[11px] text-slate-400 font-medium mt-3">Direct install (.apk)</span>
+                </div>
+
+            </div>
+
+            <!-- Quick Install Help Box -->
+            <div class="mt-10 max-w-3xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-5 text-xs text-slate-600 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <p class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-circle-info text-brand"></i> First-Time Installation Notes</p>
+                    <p><span class="font-semibold text-slate-700">Windows:</span> Click "More info &rarr; Run anyway" if SmartScreen appears. &bull; <span class="font-semibold text-slate-700">Android:</span> Allow "Install unknown apps" if prompted.</p>
+                </div>
+                <button onclick="openModal('install')" class="shrink-0 px-4 py-2 bg-white border border-slate-300 hover:border-brand text-brand font-bold rounded-lg transition-colors cursor-pointer">
+                    Need Install Help?
+                </button>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer / CTA -->
     <footer class="bg-slate-950 text-white pt-20 pb-10 border-t-4 border-brand">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -420,7 +505,7 @@
         </div>
     </footer>
 
-    <!-- Doctor Login Selection Modal (New) -->
+    <!-- Doctor Login Selection Modal -->
     <div id="login-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
         <!-- Backdrop -->
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeModal()"></div>
@@ -530,15 +615,13 @@
             });
         });
 
-        // Open Modal Function (Updated to handle login modal)
+        // Open Modal Function
         function openModal(type) {
-            // Direct system login modal trigger
             if (type === 'login') {
                 document.getElementById('login-modal').classList.remove('hidden');
                 return;
             }
 
-            // Lead generation modal trigger
             const modal = document.getElementById('lead-modal');
             const title = document.getElementById('modal-title');
             const desc = document.getElementById('modal-desc');
@@ -565,11 +648,16 @@
             modal.classList.remove('hidden');
         }
 
-        // Close Modal (Updated to close both modal types)
+        // Close Modal
         function closeModal() {
             document.getElementById('lead-modal').classList.add('hidden');
             document.getElementById('login-modal').classList.add('hidden');
         }
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
 
         // Sales Call Logic
         function handleSalesCall() {
@@ -578,6 +666,40 @@
                 window.location.href = "tel:+919924977505";
             } else {
                 alert("Direct call facility is not available on laptop/desktop devices. Please dial +91 99249-77505 from your mobile phone.");
+            }
+        }
+
+        // Prevent broken clicks while placeholder URLs are still in place
+        function guardPlaceholderLinks() {
+            document.querySelectorAll('.direct-dl-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const href = btn.getAttribute('href') || '';
+                    if (href.includes('drmeet-medipilot') || href.includes('codec') || href.includes('1.0.7')) {
+                        e.preventDefault();
+                        alert('Please replace the placeholder GitHub URL on this button with your actual direct download link inside index.html.');
+                    }
+                });
+            });
+        }
+
+        // Auto-Highlight Matching OS Card (Windows or Android only)
+        function highlightUserOS() {
+            const ua = navigator.userAgent || '';
+
+            if (/Android/i.test(ua)) {
+                const card = document.getElementById('dl-android');
+                if (!card) return;
+                card.classList.remove('bg-slate-50', 'border-slate-200');
+                card.classList.add('bg-white', 'border-emerald-600', 'ring-2', 'ring-emerald-600/20', 'shadow-lg');
+                const badge = card.querySelector('.recommended-badge');
+                if (badge) badge.classList.remove('hidden');
+            } else if (/Win/i.test(ua)) {
+                const card = document.getElementById('dl-windows');
+                if (!card) return;
+                card.classList.remove('bg-slate-50', 'border-slate-200');
+                card.classList.add('bg-white', 'border-brand', 'ring-2', 'ring-brand/20', 'shadow-lg');
+                const badge = card.querySelector('.recommended-badge');
+                if (badge) badge.classList.remove('hidden');
             }
         }
 
@@ -627,6 +749,10 @@
                 submitBtn.disabled = false;
             }
         }
+
+        // Initialize download link guard & OS highlight
+        guardPlaceholderLinks();
+        highlightUserOS();
     </script>
 </body>
 </html>
