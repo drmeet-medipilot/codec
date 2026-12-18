@@ -1361,7 +1361,7 @@
                         
                         <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
                             <input type="text" id="v-template-name" maxlength="60" placeholder="Template name, e.g. Viral fever - adult" class="flex-1 min-w-0 p-2 border border-slate-700 rounded-lg bg-[#090d16] text-slate-100 placeholder-slate-500 focus:outline-none text-xs font-semibold">
-                            <button type="button" onclick="UI.saveVisitTemplate()" class="px-3 py-1.5 border font-bold text-xs rounded-xl flex items-center cursor-pointer bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/30 text-emerald-300 shrink-0"><i class="ri-bookmark-3-line mr-1 text-sm"></i> Save Diagnosis + Rx as Template</button>
+                            <button type="button" onclick="UI.saveVisitTemplate()" class="px-3 py-1.5 border font-bold text-xs rounded-xl flex items-center cursor-pointer bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/30 text-emerald-300 shrink-0"><i class="ri-bookmark-3-line mr-1 text-sm"></i> Save Diagnosis + Rx + Treatment as Template</button>
                         </div>
 
                         <div id="v-tracked-items-box" class="hidden bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2">
@@ -3683,20 +3683,22 @@
                 const diagnosis = (document.getElementById('v-diagnosis').value || '').trim();
                 const invLines = (document.getElementById('v-investigation-plan').value || '').split('\n').map(strip).filter(Boolean);
                 const rxLines = (document.getElementById('v-prescription').value || '').split('\n').map(strip).filter(Boolean);
+                const treatType = document.getElementById('v-treatment-type').value;
+                const treatLines = treatType !== 'None' ? (document.getElementById('v-treatment-plan').value || '').split('\n').map(strip).filter(Boolean) : [];
                 if (!name) { this.showTemplateStatus('Type a template name first, e.g. "Viral fever - adult".', 'warn'); nameEl.focus(); return; }
-                if (!diagnosis && !rxLines.length) { this.showTemplateStatus('Add a diagnosis or at least one medicine before saving a template.', 'warn'); return; }
+                if (!diagnosis && !rxLines.length && !treatLines.length) { this.showTemplateStatus('Add a diagnosis, a medicine or an in-clinic treatment before saving a template.', 'warn'); return; }
 
                 const db = SystemStorage.read();
                 if (!Array.isArray(db.rxTemplates)) db.rxTemplates = [];
                 const existing = db.rxTemplates.find(t => (t.name || '').trim().toLowerCase() === name.toLowerCase());
                 if (existing && !confirm(`A template named "${existing.name}" already exists. Replace it?`)) return;
 
-                const record = { id: existing ? existing.id : UI.generateUniqueRef('TPL-'), name, diagnosis, investigations: invLines, prescription: rxLines, updatedAt: Date.now() };
+                const record = { id: existing ? existing.id : UI.generateUniqueRef('TPL-'), name, diagnosis, investigations: invLines, prescription: rxLines, treatmentType: treatLines.length ? treatType : 'None', treatment: treatLines, updatedAt: Date.now() };
                 if (existing) Object.assign(existing, record); else db.rxTemplates.push(record);
                 SystemStorage.write(db);
                 this.renderTemplateOptions(record.id);
                 nameEl.value = '';
-                this.showTemplateStatus(`Template "${name}" saved with ${rxLines.length} medicine line(s).`);
+                this.showTemplateStatus(`Template "${name}" saved with ${rxLines.length} medicine line(s)` + (treatLines.length ? ` and ${treatLines.length} in-clinic treatment line(s)` : '') + '.');
             }
 
             static applyVisitTemplate() {
@@ -3719,6 +3721,18 @@
                     this.toggleInvestigation();
                 }
 
+                let treatAdded = 0;
+                const tplTreat = Array.isArray(tpl.treatment) ? tpl.treatment : [];
+                if (tplTreat.length && tpl.treatmentType && tpl.treatmentType !== 'None') {
+                    const typeSel = document.getElementById('v-treatment-type');
+                    if (typeSel.value === 'None' && Array.from(typeSel.options).some(o => o.value === tpl.treatmentType)) typeSel.value = tpl.treatmentType;
+                    this.toggleTreatment();
+                    const planArea = document.getElementById('v-treatment-plan');
+                    const tm = this.mergeNumberedLines(planArea.value, tplTreat);
+                    planArea.value = tm.text;
+                    treatAdded = tm.added;
+                }
+
                 const rxArea = document.getElementById('v-prescription');
                 const merged = this.mergeNumberedLines(rxArea.value, tpl.prescription || []);
                 rxArea.value = merged.text;
@@ -3726,13 +3740,13 @@
 
                 const inventory = db.inventory || [];
                 const missing = [];
-                (tpl.prescription || []).forEach(line => {
+                [...(tpl.prescription || []), ...tplTreat.filter(l => !/^\s*(\d+\.\s*)?(Stitches|Dressing)\b/i.test(l))].forEach(line => {
                     const first = line.replace(/^\d+\.\s*/, '').split('--')[0].trim();
                     const medName = this.extractMedNameFromLine(first, inventory, []);
                     if (!inventory.some(i => (i.name || '').trim().toLowerCase() === String(medName).toLowerCase())) missing.push(medName || first);
                 });
 
-                let msg = `Applied "${tpl.name}": ${merged.added} medicine line(s) added.`;
+                let msg = `Applied "${tpl.name}": ${merged.added} medicine line(s)` + (treatAdded ? ` and ${treatAdded} in-clinic treatment line(s)` : '') + ' added.';
                 let tone = 'ok';
                 if (missing.length) { msg += ` Not found in current stock (no stock deduction): ${[...new Set(missing)].join(', ')}.`; tone = 'warn'; }
                 const patient = db.patients.find(p => p.id === document.getElementById('v-patient-id').value);
