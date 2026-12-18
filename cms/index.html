@@ -337,7 +337,7 @@
                                 <th class="p-4">Reg Code</th>
                                 <th class="p-4">Patient Identity & Clinical Warnings</th>
                                 <th class="p-4">Age Profile</th>
-                                <th class="p-4">Weight Baseline</th>
+                                <th class="p-4">Latest Weight</th>
                                 <th class="p-4 text-center">Consultations</th>
                                 <th class="p-4 text-center">Operations Terminal</th>
                             </tr>
@@ -1087,6 +1087,18 @@
                 <form id="form-visit" class="space-y-4 text-sm font-medium text-slate-300" onsubmit="UI.handleVisitSubmit(event)">
                     <input type="hidden" id="v-patient-id">
                     <input type="hidden" id="v-visit-id">
+
+                    <div class="border border-slate-800 p-3 rounded-xl bg-[#0d1321] space-y-2">
+                        <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+                            <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider shrink-0"><i class="ri-bookmark-3-line mr-1 text-blue-400"></i>Saved Template</label>
+                            <select id="v-template-select" class="flex-1 min-w-0 p-2 border border-slate-700 rounded-lg bg-[#090d16] text-slate-100 focus:outline-none font-semibold text-xs"></select>
+                            <div class="flex gap-2 shrink-0">
+                                <button type="button" onclick="UI.applyVisitTemplate()" class="px-3 py-1.5 border font-bold text-xs rounded-xl flex items-center cursor-pointer bg-blue-500/15 hover:bg-blue-500/25 border-blue-500/30 text-blue-300">Apply</button>
+                                <button type="button" onclick="UI.deleteVisitTemplate()" class="px-3 py-1.5 border font-bold text-xs rounded-xl flex items-center cursor-pointer bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/30 text-rose-300">Delete</button>
+                            </div>
+                        </div>
+                        <p id="v-template-status" class="hidden"></p>
+                    </div>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -1095,13 +1107,13 @@
                         </div>
                         <div>
                             <label class="block text-[10px] font-extrabold text-slate-400 uppercase mb-1.5 tracking-wider">Clinical Impression / Diagnosis</label>
-                            <input type="text" id="v-diagnosis" required placeholder="Clinical findings evaluation..." class="w-full p-2.5 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 font-semibold text-slate-100 placeholder-slate-500">
+                            <div class="relative"><input type="text" id="v-diagnosis" required autocomplete="off" oninput="UI.handleDiagnosisInput()" onfocus="UI.handleDiagnosisInput()" onblur="UI.hideIcdSoon()" placeholder="Type diagnosis or ICD-10 code (e.g. J06.9)" class="w-full p-2.5 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 font-semibold text-slate-100 placeholder-slate-500"><div id="icd-suggest" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-64 overflow-y-auto rounded-xl border border-slate-700 bg-[#0d1321] shadow-xl"></div></div>
                         </div>
                     </div>
 
                     <div class="border border-slate-800 p-4 rounded-xl bg-[#0d1321] space-y-3">
                         <label class="block text-xs font-black text-slate-300 uppercase tracking-wider">Patient Vital Constants</label>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">BP (mmHg)</label>
                                 <input type="text" id="v-bp" placeholder="e.g. 120/80" class="w-full p-2 border border-slate-700 rounded-lg bg-[#090d16] text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 font-bold">
@@ -1119,6 +1131,11 @@
                                     <input type="checkbox" id="v-rbs-check" onchange="UI.toggleRBS()" class="rounded border-slate-600 accent-blue-500"> <span>Check RBS?</span>
                                 </label>
                                 <input type="text" id="v-rbs" placeholder="RBS (mg/dL)" class="w-full p-2 border border-slate-700 rounded-lg bg-[#090d16] text-slate-100 placeholder-slate-500 focus:outline-none hidden font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Weight (kg) <span id="v-weight-req" class="text-rose-400 hidden">*</span></label>
+                                <input type="number" step="0.1" min="0" id="v-weight" oninput="UI.onVisitWeightEdited()" placeholder="e.g. 12.5" class="w-full p-2 border border-slate-700 rounded-lg bg-[#090d16] text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 font-bold">
+                                <p id="v-weight-hint" class="text-[10px] text-slate-500 font-semibold mt-1 hidden"></p>
                             </div>
                         </div>
                     </div>
@@ -1342,6 +1359,11 @@
                         </div>
                         <textarea id="v-prescription" rows="4" oninput="UI.handleVisitTextEdited()" placeholder="Aggregated systemic prescriptions generate structurally here..." class="w-full p-3 border border-slate-700 rounded-xl bg-[#090d16] focus:outline-none font-mono text-sm leading-relaxed text-slate-100 placeholder-slate-500 font-medium"></textarea>
                         
+                        <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+                            <input type="text" id="v-template-name" maxlength="60" placeholder="Template name, e.g. Viral fever - adult" class="flex-1 min-w-0 p-2 border border-slate-700 rounded-lg bg-[#090d16] text-slate-100 placeholder-slate-500 focus:outline-none text-xs font-semibold">
+                            <button type="button" onclick="UI.saveVisitTemplate()" class="px-3 py-1.5 border font-bold text-xs rounded-xl flex items-center cursor-pointer bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/30 text-emerald-300 shrink-0"><i class="ri-bookmark-3-line mr-1 text-sm"></i> Save Diagnosis + Rx as Template</button>
+                        </div>
+
                         <div id="v-tracked-items-box" class="hidden bg-[#090d16] border border-slate-800 rounded-xl p-3 space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center"><i class="ri-checkbox-multiple-line mr-1.5 text-xs"></i>Synced Stock & Profit Margin Entries (All Saved Entries)</span>
@@ -1718,6 +1740,7 @@
                     credits: [],
                     suppliers: [],
                     certificates: [],
+                    rxTemplates: [],
                     clinicProfile: { name: '', address: '', mobile: '', regno: '', doctor: '', degree: '', esignBase64: '', estampBase64: '', esignPin: '', upiId: '' },
                     metadata: { lastUpdated: new Date().getTime(), softwareVersion: "2026.8.2 (YYMMDD Sequential Core + Certificates)" }
                 };
@@ -1826,6 +1849,27 @@
                 }
             }
         }
+
+        const ICD10_COMMON = [
+            ['J00','Common cold'],['J01.9','Acute sinusitis'],['J02.9','Acute pharyngitis'],['J03.9','Acute tonsillitis'],
+            ['J06.9','Acute upper respiratory infection'],['J11.1','Influenza (virus not identified)'],['J18.9','Pneumonia'],
+            ['J20.9','Acute bronchitis'],['J30.4','Allergic rhinitis'],['J44.9','COPD'],['J45.9','Asthma'],
+            ['H10.9','Conjunctivitis'],['H66.9','Otitis media'],['A01.0','Typhoid fever'],['A08.4','Viral gastroenteritis'],
+            ['A09','Acute gastroenteritis / infectious diarrhoea'],['A90','Dengue fever'],['B01.9','Chickenpox'],
+            ['B02.9','Herpes zoster'],['B34.9','Viral infection'],['B35.9','Tinea (dermatophytosis)'],['B54','Malaria'],
+            ['B82.9','Intestinal worms'],['B86','Scabies'],['D50.9','Iron deficiency anaemia'],['D64.9','Anaemia'],
+            ['E03.9','Hypothyroidism'],['E11.9','Type 2 diabetes mellitus'],['E55.9','Vitamin D deficiency'],
+            ['E78.5','Hyperlipidaemia'],['E86','Dehydration'],['F41.9','Anxiety disorder'],['G43.9','Migraine'],
+            ['G44.2','Tension-type headache'],['G47.0','Insomnia'],['I10','Hypertension'],['K21.9','GERD (acid reflux)'],
+            ['K29.7','Gastritis'],['K30','Dyspepsia'],['K59.0','Constipation'],['K64.9','Haemorrhoids (piles)'],
+            ['L02.9','Skin abscess / boil'],['L20.9','Atopic dermatitis'],['L23.9','Allergic contact dermatitis'],
+            ['L30.9','Dermatitis / eczema'],['L50.9','Urticaria'],['L70.0','Acne vulgaris'],['M25.5','Joint pain'],
+            ['M54.5','Low back pain'],['M79.1','Myalgia (muscle pain)'],['N39.0','Urinary tract infection'],
+            ['N94.6','Dysmenorrhoea'],['R05','Cough'],['R07.4','Chest pain'],['R10.4','Abdominal pain'],
+            ['R11','Nausea and vomiting'],['R17','Jaundice'],['R21','Skin rash'],['R42','Dizziness'],['R50.9','Fever'],
+            ['R51','Headache'],['R53','Weakness / fatigue'],['S93.4','Ankle sprain'],['T14.1','Open wound / laceration'],
+            ['T78.4','Allergy']
+        ];
 
         /**
          * INTERFACE AND VIEW STATE LOGIC CONTROLLER MATRIX
@@ -2245,6 +2289,7 @@
                 const rxText = targetVisit?.prescription ? this.cleanPrescriptionText(targetVisit.prescription) : 'No prescription saved';
                 const complaint = targetVisit?.complaint || 'Not recorded';
                 const diagnosis = targetVisit?.diagnosis || 'Not recorded';
+                const shownWeight = parseFloat(targetVisit?.vitals?.weight) > 0 ? targetVisit.vitals.weight : patient.weight;
                 const visitDate = targetVisit?.date || new Date().toLocaleDateString('en-IN');
                 
                 const docDegree = clinic.degree ? ` (${clinic.degree})` : '';
@@ -2284,7 +2329,7 @@
 
                 const digitalNoteHtml = useEsign ? `
                     <div style="border-top:1px dashed #cbd5e1;margin-top:16px;padding-top:8px;text-align:center;font-size:11.5px;font-weight:700;color:#1d4ed8;">
-                        Note: This is digitally stamped and signed by Dr. Meet P. Patel, so physical signature and stamp are not required.
+                        Note: This is digitally stamped and signed by ${UI.getDoctorSignName(clinic)}, so physical signature and stamp are not required.
                     </div>` : '';
 
                 return `
@@ -2302,7 +2347,7 @@
                                     <div><span style="font-weight:700;">Date:</span> ${visitDate}</div>
                                     <div><span style="font-weight:700;">Address:</span> ${patient.address || 'Not recorded'}</div>
                                     <div><span style="font-weight:700;">Contact:</span> ${patient.mobile || 'Not recorded'}</div>
-                                    <div><span style="font-weight:700;">Weight:</span> ${patient.weight ? patient.weight + ' kg' : 'Not recorded'}</div>
+                                    <div><span style="font-weight:700;">Weight:</span> ${shownWeight ? shownWeight + ' kg' : 'Not recorded'}</div>
                                 </div>
                                 <div style="margin-top:14px;display:grid;gap:12px;">
                                     ${vitalsHtml}
@@ -3553,6 +3598,189 @@
                 planArea.value = currentText ? currentText + "\n" + finalLine : finalLine;
             }
 
+            // ===== Helpers, templates, ICD-10 suggestions and per-visit weight =====
+            static escHtml(t) {
+                return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            static getDoctorSignName(clinic) {
+                const raw = String((clinic && clinic.doctor) || '').trim();
+                if (!raw) return 'the consultant';
+                return this.escHtml(/^dr\.?\s/i.test(raw) ? raw : 'Dr. ' + raw);
+            }
+
+            static isChildPatient(p) {
+                if (!p) return false;
+                const v = parseFloat(p.ageVal);
+                return v >= 0 && (p.ageUnit === 'Months' || v <= 15);
+            }
+
+            static getLatestKnownWeight(patientId) {
+                const db = SystemStorage.read();
+                const withW = db.visits.filter(v => v.patientId === patientId && v.vitals && parseFloat(v.vitals.weight) > 0)
+                    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                if (withW.length) return { value: parseFloat(withW[0].vitals.weight), label: withW[0].date };
+                const p = db.patients.find(x => x.id === patientId);
+                if (p && parseFloat(p.weight) > 0) return { value: parseFloat(p.weight), label: 'patient profile' };
+                return null;
+            }
+
+            static prepareVisitWeight(patientId) {
+                const db = SystemStorage.read();
+                const p = db.patients.find(x => x.id === patientId);
+                const input = document.getElementById('v-weight');
+                const hint = document.getElementById('v-weight-hint');
+                const star = document.getElementById('v-weight-req');
+                if (!input || !hint) return;
+                const child = this.isChildPatient(p);
+                input.required = child;
+                star.classList.toggle('hidden', !child);
+                const last = this.getLatestKnownWeight(patientId);
+                input.value = last ? last.value : '';
+                hint.classList.remove('hidden');
+                hint.textContent = last ? `Last recorded ${last.value} kg (${last.label}). Update if changed.` : (child ? 'Required for children.' : 'Not recorded yet.');
+            }
+
+            static onVisitWeightEdited() {
+                const hint = document.getElementById('v-weight-hint');
+                if (!hint) return;
+                hint.classList.remove('hidden');
+                hint.textContent = 'Recorded for this visit.';
+            }
+
+            static showTemplateStatus(msg, tone = 'ok') {
+                const el = document.getElementById('v-template-status');
+                if (!el) return;
+                if (!msg) { el.className = 'hidden'; el.textContent = ''; return; }
+                el.textContent = msg;
+                el.className = 'text-[11px] font-semibold ' + (tone === 'warn' ? 'text-amber-300' : 'text-emerald-300');
+            }
+
+            static renderTemplateOptions(selectedId = '') {
+                const sel = document.getElementById('v-template-select');
+                if (!sel) return;
+                const db = SystemStorage.read();
+                const list = (Array.isArray(db.rxTemplates) ? db.rxTemplates : []).slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                sel.innerHTML = `<option value="">${list.length ? 'Select a saved template (' + list.length + ')' : 'No templates saved yet'}</option>` +
+                    list.map(t => `<option value="${this.escHtml(t.id)}" ${t.id === selectedId ? 'selected' : ''}>${this.escHtml(t.name)}</option>`).join('');
+            }
+
+            static mergeNumberedLines(existingText, incomingLines) {
+                const strip = l => String(l).replace(/^\s*\d+\.\s*/, '').trim();
+                const current = (existingText || '').split('\n').map(strip).filter(Boolean);
+                const seen = new Set(current.map(l => l.toLowerCase()));
+                let added = 0;
+                incomingLines.map(strip).filter(Boolean).forEach(l => {
+                    if (!seen.has(l.toLowerCase())) { current.push(l); seen.add(l.toLowerCase()); added++; }
+                });
+                return { text: current.map((l, i) => `${i + 1}. ${l}`).join('\n'), added };
+            }
+
+            static saveVisitTemplate() {
+                const nameEl = document.getElementById('v-template-name');
+                const name = (nameEl.value || '').trim();
+                const strip = l => l.replace(/^\s*\d+\.\s*/, '').trim();
+                const diagnosis = (document.getElementById('v-diagnosis').value || '').trim();
+                const invLines = (document.getElementById('v-investigation-plan').value || '').split('\n').map(strip).filter(Boolean);
+                const rxLines = (document.getElementById('v-prescription').value || '').split('\n').map(strip).filter(Boolean);
+                if (!name) { this.showTemplateStatus('Type a template name first, e.g. "Viral fever - adult".', 'warn'); nameEl.focus(); return; }
+                if (!diagnosis && !rxLines.length) { this.showTemplateStatus('Add a diagnosis or at least one medicine before saving a template.', 'warn'); return; }
+
+                const db = SystemStorage.read();
+                if (!Array.isArray(db.rxTemplates)) db.rxTemplates = [];
+                const existing = db.rxTemplates.find(t => (t.name || '').trim().toLowerCase() === name.toLowerCase());
+                if (existing && !confirm(`A template named "${existing.name}" already exists. Replace it?`)) return;
+
+                const record = { id: existing ? existing.id : UI.generateUniqueRef('TPL-'), name, diagnosis, investigations: invLines, prescription: rxLines, updatedAt: Date.now() };
+                if (existing) Object.assign(existing, record); else db.rxTemplates.push(record);
+                SystemStorage.write(db);
+                this.renderTemplateOptions(record.id);
+                nameEl.value = '';
+                this.showTemplateStatus(`Template "${name}" saved with ${rxLines.length} medicine line(s).`);
+            }
+
+            static applyVisitTemplate() {
+                const id = document.getElementById('v-template-select').value;
+                const db = SystemStorage.read();
+                const tpl = (db.rxTemplates || []).find(t => t.id === id);
+                if (!tpl) { this.showTemplateStatus('Choose a saved template first.', 'warn'); return; }
+
+                const dx = document.getElementById('v-diagnosis');
+                if (tpl.diagnosis) {
+                    const cur = dx.value.trim();
+                    if (!cur) dx.value = tpl.diagnosis;
+                    else if (!cur.toLowerCase().includes(tpl.diagnosis.toLowerCase())) dx.value = cur + '; ' + tpl.diagnosis;
+                }
+
+                if (tpl.investigations && tpl.investigations.length) {
+                    const invArea = document.getElementById('v-investigation-plan');
+                    invArea.value = this.mergeNumberedLines(invArea.value, tpl.investigations).text;
+                    document.getElementById('v-inv-check').checked = true;
+                    this.toggleInvestigation();
+                }
+
+                const rxArea = document.getElementById('v-prescription');
+                const merged = this.mergeNumberedLines(rxArea.value, tpl.prescription || []);
+                rxArea.value = merged.text;
+                this.renderTrackedVisitDeductions();
+
+                const inventory = db.inventory || [];
+                const missing = [];
+                (tpl.prescription || []).forEach(line => {
+                    const first = line.replace(/^\d+\.\s*/, '').split('--')[0].trim();
+                    const medName = this.extractMedNameFromLine(first, inventory, []);
+                    if (!inventory.some(i => (i.name || '').trim().toLowerCase() === String(medName).toLowerCase())) missing.push(medName || first);
+                });
+
+                let msg = `Applied "${tpl.name}": ${merged.added} medicine line(s) added.`;
+                let tone = 'ok';
+                if (missing.length) { msg += ` Not found in current stock (no stock deduction): ${[...new Set(missing)].join(', ')}.`; tone = 'warn'; }
+                const patient = db.patients.find(p => p.id === document.getElementById('v-patient-id').value);
+                if (this.isChildPatient(patient)) {
+                    const w = parseFloat(document.getElementById('v-weight').value);
+                    msg += ` Child patient${w > 0 ? ' (' + w + ' kg)' : ''}: re-check every dose before saving.`;
+                    tone = 'warn';
+                }
+                this.showTemplateStatus(msg, tone);
+            }
+
+            static deleteVisitTemplate() {
+                const id = document.getElementById('v-template-select').value;
+                const db = SystemStorage.read();
+                const tpl = (db.rxTemplates || []).find(t => t.id === id);
+                if (!tpl) { this.showTemplateStatus('Select the template you want to delete.', 'warn'); return; }
+                if (!confirm(`Delete template "${tpl.name}"? Past prescriptions are not affected.`)) return;
+                db.rxTemplates = db.rxTemplates.filter(t => t.id !== id);
+                SystemStorage.write(db);
+                this.renderTemplateOptions();
+                this.showTemplateStatus(`Template "${tpl.name}" deleted.`);
+            }
+
+            static handleDiagnosisInput() {
+                const input = document.getElementById('v-diagnosis');
+                const box = document.getElementById('icd-suggest');
+                if (!input || !box) return;
+                const m = input.value.match(/^([\s\S]*[,;]\s*)?([^,;]*)$/);
+                const q = ((m && m[2]) || '').trim().toLowerCase();
+                if (q.length < 2) { this.hideIcd(); return; }
+                this._icdPrefix = (m && m[1]) || '';
+                this._icdMatches = ICD10_COMMON.filter(([c, n]) => (c + ' ' + n).toLowerCase().includes(q)).slice(0, 8);
+                if (!this._icdMatches.length) { this.hideIcd(); return; }
+                box.innerHTML = this._icdMatches.map(([c, n], i) =>
+                    `<button type="button" onclick="UI.pickIcd(${i})" class="w-full text-left px-3 py-2 text-xs hover:bg-slate-800 flex justify-between gap-3 border-b border-slate-800/60"><span class="font-semibold text-slate-100">${this.escHtml(n)}</span><span class="font-mono font-bold text-blue-400 shrink-0">${c}</span></button>`).join('');
+                box.classList.remove('hidden');
+            }
+
+            static pickIcd(i) {
+                const hit = (this._icdMatches || [])[i];
+                if (!hit) return;
+                document.getElementById('v-diagnosis').value = (this._icdPrefix || '') + `${hit[1]} (${hit[0]})`;
+                this.hideIcd();
+            }
+
+            static hideIcd() { const b = document.getElementById('icd-suggest'); if (b) b.classList.add('hidden'); }
+            static hideIcdSoon() { setTimeout(() => this.hideIcd(), 200); }
+
             static initiateVisitModal(patientId) {
                 document.getElementById('form-visit').reset();
                 document.getElementById('v-patient-id').value = patientId;
@@ -3580,6 +3808,10 @@
                 this.handlePrescriptionMedicineChange(); 
                 this.pendingStockDeductions = [];
                 this.renderTrackedVisitDeductions();
+                this.renderTemplateOptions();
+                this.showTemplateStatus('');
+                this.hideIcd();
+                this.prepareVisitWeight(patientId);
                 this.openModal('modal-visit');
             }
 
@@ -4018,6 +4250,7 @@
                         bp: document.getElementById('v-bp').value.trim(),
                         pulse: document.getElementById('v-pulse').value.trim(),
                         spo2: document.getElementById('v-spo2').value.trim(),
+                        weight: (parseFloat(document.getElementById('v-weight').value) > 0) ? parseFloat(document.getElementById('v-weight').value) : '',
                         rbs: document.getElementById('v-rbs-check').checked ? document.getElementById('v-rbs').value.trim() : ""
                     },
                     investigations: document.getElementById('v-investigation-plan').value.trim(),
@@ -4039,6 +4272,12 @@
                     else db.visits.push(visitPayload);
                 } else {
                     db.visits.push(visitPayload);
+                }
+
+                if (visitPayload.vitals.weight) {
+                    const pat = db.patients.find(x => x.id === pId);
+                    const isNewest = db.visits.filter(v => v.patientId === pId && v.id !== visitPayload.id).every(v => (v.timestamp || 0) <= (visitPayload.timestamp || 0));
+                    if (pat && isNewest) pat.weight = visitPayload.vitals.weight;
                 }
 
                 this.pendingStockDeductions = [];
@@ -4743,12 +4982,13 @@
                 }
 
                 list.innerHTML = visits.map((visit, index) => {
-                    let vitalsHtml = visit.vitals && (visit.vitals.bp || visit.vitals.pulse || visit.vitals.spo2 || visit.vitals.rbs) ? `
+                    let vitalsHtml = visit.vitals && (visit.vitals.bp || visit.vitals.pulse || visit.vitals.spo2 || visit.vitals.rbs || visit.vitals.weight) ? `
                         <div class="text-[11px] bg-[#090d16] p-2.5 rounded-xl border border-slate-800 mt-2 grid grid-cols-2 md:grid-cols-4 gap-2 font-semibold text-slate-200">
                             ${visit.vitals.bp ? `<div><span class="text-slate-500 font-extrabold uppercase">BP:</span> ${visit.vitals.bp}</div>` : ''}
                             ${visit.vitals.pulse ? `<div><span class="text-slate-500 font-extrabold uppercase">Pulse:</span> ${visit.vitals.pulse}</div>` : ''}
                             ${visit.vitals.spo2 ? `<div><span class="text-slate-500 font-extrabold uppercase">SpO2:</span> ${visit.vitals.spo2}%</div>` : ''}
                             ${visit.vitals.rbs ? `<div><span class="text-slate-500 font-extrabold uppercase">RBS:</span> ${visit.vitals.rbs}</div>` : ''}
+                            ${visit.vitals.weight ? `<div><span class="text-slate-500 font-extrabold uppercase">Wt:</span> ${visit.vitals.weight} kg</div>` : ''}
                         </div>` : '';
                     
                     let invHtml = visit.investigations ? `
@@ -4815,6 +5055,9 @@
                 document.getElementById('v-bp').value = visit.vitals?.bp || '';
                 document.getElementById('v-pulse').value = visit.vitals?.pulse || '';
                 document.getElementById('v-spo2').value = visit.vitals?.spo2 || '';
+                document.getElementById('v-weight').value = visit.vitals?.weight || '';
+                document.getElementById('v-weight').required = false;
+                document.getElementById('v-weight-hint').textContent = visit.vitals?.weight ? 'Recorded for this visit.' : 'Not recorded for this visit.';
                 
                 if(visit.vitals?.rbs) {
                     document.getElementById('v-rbs-check').checked = true;
@@ -5723,7 +5966,7 @@
 
                 const digitalNoteHtml = useEsign ? `
                     <div style="border-top:1px dashed #cbd5e1;margin-top:10px;padding-top:8px;text-align:center;font-size:11.5px;font-weight:700;color:#1d4ed8;">
-                        Note: This is digitally stamped and signed by Dr. Meet P. Patel, so physical signature and stamp are not required.
+                        Note: This is digitally stamped and signed by ${UI.getDoctorSignName(clinic)}, so physical signature and stamp are not required.
                     </div>` : '';
 
                 return `
